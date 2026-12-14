@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İkilik • Sarı Kırmızı Tribün</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f7f3ea;color:#341a1c;font:15px system-ui,sans-serif;max-width:960px;padding:0 22px 60px}button,input,select{font:inherit;color:inherit;padding:10px 14px;border:1px solid #ded8d4;background:#fffdf9;border-radius:12px;max-width:100%}button{cursor:pointer;font-weight:650}button:hover{border-color:#ac152d}button:disabled{opacity:.6}header,.row,nav,.score,.clubs,.pick{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:23px 0}strong,h1,h2{letter-spacing:-1px;margin:0}strong{font:bold italic 34px Georgia}strong i{color:#b0122a}small,.label{font-size:12px;font-weight:650;color:#716879}.hero{background:#810e22;color:white;border-radius:26px;position:relative;overflow:hidden;padding:24px;text-align:center}.hero:before{content:"";position:absolute;inset:11px;border:1px solid #ffffff26;border-radius:18px;background:linear-gradient(90deg,transparent 49.9%,#ffffff24 50%,transparent 50.1%);pointer-events:none}.score{position:relative;justify-content:center;margin:16px auto}.score div{width:36%;overflow-wrap:anywhere}.score b{display:block;font:bold 60px Georgia}.leftSeat{color:#ffda66}.rightSeat{color:#ffda66}.label{letter-spacing:2.5px;color:#f7e5d9}.heart{width:76px;height:76px;border:1px solid #ffffff38;border-radius:50%;display:grid;place-items:center;background:#810e22;color:#ffda66;font-size:33px}.hero footer{font-size:13px;color:#ffebce}nav{justify-content:start;flex-wrap:wrap;margin:18px 0}nav button{border-radius:30px;font-size:14px}button.on,.primary{background:#900f26;color:white;border-color:transparent}.primary{padding:12px 18px}.action{background:#ffcd45;border:0}.row{flex-wrap:wrap}section{margin-top:30px}article{margin:12px 0;background:#fffefa;border:1px solid #e6dfd6;border-radius:20px;overflow:hidden}article>.row{padding:14px 20px 0}.clubs{padding:20px 10px;text-align:center;font-size:18px;font-weight:750}.clubs>div{width:42%;overflow-wrap:anywhere}.clubs>span{white-space:nowrap}.shirt{display:block;margin:0 auto 6px}.pick{padding:12px 20px;border-top:1px dashed #d6cec6;background:#fffcf6;flex-wrap:wrap;font-size:14px}.pick span{overflow-wrap:anywhere}.pick b{margin-left:6px}.pick button{margin-left:auto}dialog{width:min(420px,94%);border:none;border-radius:22px;padding:25px;background:#fffcf6;color:inherit}dialog::backdrop{background:#21142bb0}label{display:block;font-weight:600;margin:16px 0}input,select{display:block;width:100%;margin:5px 0}form .row label{flex:1;min-width:100px;overflow-wrap:anywhere}#note{color:#9b2153}#status{font-size:13px}p{line-height:1.6}.hint{padding:22px;background:white;border-radius:16px}.muted{font-size:13px;color:#736579}#switch{margin-top:12px}#switch button{font-size:13px}
+@media(max-width:580px){body{padding:0 12px 40px}.hero{padding:22px 13px}.score b{font-size:46px}.clubs{font-size:15px}.pick{padding:12px;gap:12px}.pick button{width:100%}button,nav button{padding:10px;font-size:13px}nav{gap:5px}.heart{width:55px;height:55px}h1{font-size:22px}.score{gap:2px}header{padding:15px 0}}
+
+.hero{background:linear-gradient(110deg,#6f071e88,transparent 50%,#6f071e88),repeating-linear-gradient(90deg,#a5142a 0 60px,#9c1128 60px 120px);box-shadow:0 5px 0 #f5bd32}
+.hero .label,.hero footer{position:relative}
+.hero .label{color:#ffdc76}
+.score div{color:#fff9ee;font-weight:650;font-size:17px}
+.score b{color:#ffda66;font-variant-numeric:tabular-nums}
+.you{display:inline-block;color:#fff6da;border:1px solid #ffffff66;border-radius:20px;font-size:10px;padding:1px 5px;vertical-align:middle}
+.heart{border:2px solid #ffde81;background:#790b20;box-shadow:0 0 0 5px #ffda6620}
+.aslan{border-color:#e6bb62;background:linear-gradient(to right,#a61429 50%,#ffc337 50%) top/100% 5px no-repeat,#fffefa}
+.aslan small:first-child{color:#961023}
+#switch{margin-top:20px}
+nav button:last-child:not(.on){background:#fff0bd;border-color:#f3c04c;color:#8e0d22}
+@media(max-width:460px){nav{display:grid;grid-template-columns:1fr 1fr}.hero .label{font-size:10px;letter-spacing:1.6px}.score div{font-size:15px}}
+</style>
+<header><strong>ikilik<i>♥</i></strong><button hidden id="settings">Bizim köşe</button></header>
+<div id="notice" role="status"></div><main id="app"></main>
+<dialog id="box"><form id="form"></form><p id="note" role="alert"></p></dialog>
+<script src="fixtures.js"></script>
+<script>
+const URL_DB='https://jzitkhmhtexbwlginulw.supabase.co', PUBLIC_KEY='sb_publishable_BqwSwSfUMV8hYr4J3XdGfQ_3y8-LE4o'
+const $=id=>document.getElementById(id), demo=!URL_DB&&location.protocol==='file:', leagues=['Süper Lig','Şampiyonlar Ligi','Avrupa Ligi','Konferans Ligi']
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const valid=m=>m.state==='finished'&&m.a!=null&&m.b!=null
+function points(m,p){return !p||!valid(m)?0:m.a===p.a&&m.b===p.b?3:Math.sign(m.a-m.b)===Math.sign(p.a-p.b)?1:0}
+const openMatch=m=>m.state==='scheduled'&&Date.parse(m.kickoff)>Date.now()+offset
+let offset=0,editing=null,deadline,db,people=[],games=[],bets=[],me,filter=0,past=false,live=false,seq=0
+const key='ikilik-2026-27'
+const metadata=new Map(seasonGames.map(g=>[g.id,g]))
+let week=0
+function persist(){localStorage.setItem(key,JSON.stringify({people,bets}))}
+function read(){
+ const data=JSON.parse(localStorage.getItem(key))
+ people=data?.people||JSON.parse(localStorage.getItem('ikilik-v1'))?.people||[{id:'a',name:'Cemre'},{id:'b',name:'Tamer'}]
+ games=seasonGames
+ bets=data?.bets||[]
+ login()
+}
+const bet=(m,u)=>bets.find(p=>p.game===m.id&&p.player===u.id)
+// Gövde, ikinci renk, desen ve isteğe bağlı yaka rengi.
+const kits=new Map(Object.entries({
+ 'Galatasaray':['#b00828','#ffb612','halves','#740c1e'],
+ 'Fenerbahçe':['#112953','#ffdf18','stripes'],
+ 'Beşiktaş':['#fff','#17171c','stripes','#151519'],
+ 'Trabzonspor':['#821537','#60c6ee','stripes'],
+ 'Alanyaspor':['#ff7218','#00844a','stripes'],
+ 'Amedspor':['#008249','#d51b31','stripes','#fff'],
+ 'Başakşehir':['#ff7417','#142d54','trim'],
+ 'Erzurumspor FK':['#fff','#60bef0','stripes','#277db5'],
+ 'Eyüpspor':['#763b9d','#ffdc36','sash'],
+ 'Gaziantep FK':['#da1a32','#14151c','stripes','#fff'],
+ 'Gençlerbirliği':['#19191e','#d41126','halves'],
+ 'Göztepe':['#ffca08','#da1827','stripes'],
+ 'Kasımpaşa':['#fff','#132955','pins'],
+ 'Kocaelispor':['#008356','#11181a','stripes'],
+ 'Konyaspor':['#fff','#00864b','stripes'],
+ 'Samsunspor':['#d91a2d','#fff','stripes'],
+ 'Çaykur Rizespor':['#0063b0','#12aa57','stripes','#fff'],
+ 'Çorum FK':['#c70b29','#191a20','band'],
+ '1899 Hoffenheim':['#1461b9','#fff','trim'],
+ 'AEK Athens FC':['#ffc800','#16161c','stripes'],
+ 'AS Roma':['#8d1428','#ffad16','trim'],
+ 'Aston Villa':['#7a173c','#92d8fb','sleeves'],
+ 'Atletico Madrid':['#fff','#d91934','stripes','#182e75'],
+ 'Barcelona':['#143e94','#a60d3c','stripes','#ffce18'],
+ 'Bayer Leverkusen':['#18181b','#e01932','band'],
+ 'CSKA Sofia':['#da1129','#fff','trim'],
+ 'Celtic':['#fff','#03965b','hoops'],
+ 'Crystal Palace':['#1446aa','#e22038','stripes','#fff'],
+ 'FC Midtjylland':['#1f2026','#d92337','trim'],
+ 'FK Crvena Zvezda':['#d7162c','#fff','stripes'],
+ 'FK Jablonec':['#00934b','#fff','sleeves'],
+ 'Ferencvarosi TC':['#00884d','#fff','stripes'],
+ 'Feyenoord':['#e31b2b','#fff','halves','#161719'],
+ 'Gornik Zabrze':['#fff','#e01d33','trim','#15438e'],
+ 'Hapoel Beer Sheva':['#e1192f','#fff','band'],
+ 'Heart Of Midlothian':['#66112b','#fff','trim'],
+ 'Hradec Kralove':['#fff','#17181e','checks','#ffcd29'],
+ 'Inter Turku':['#1664ba','#17191d','stripes'],
+ 'Kauno Zalgiris':['#007847','#fff','pins'],
+ 'KuPS':['#ffdb12','#17191e','trim'],
+ 'Lask Linz':['#19191e','#fff','stripes'],
+ 'Lille':['#e01933','#152649','chevron'],
+ 'Liverpool':['#c71028','#fff','trim'],
+ 'Lyon':['#fff','#d8102e','center','#173b85'],
+ 'Marseille':['#fff','#00a5de','trim'],
+ 'Omonia Nicosia':['#02944f','#fff','trim'],
+ 'Paris Saint Germain':['#102344','#df1236','center','#fff'],
+ 'SC Freiburg':['#e12233','#14161c','sleeves'],
+ 'Shakhtar Donetsk':['#ff7418','#18191a','stripes'],
+ 'Slavia Praha':['#fff','#d51329','halves','#d51329'],
+ 'Sporting CP':['#fff','#018751','hoops','#111'],
+ 'Sturm Graz':['#191a1e','#fff','pins'],
+ 'Union St. Gilloise':['#ffde24','#143c8a','trim'],
+ 'VfB Stuttgart':['#fff','#dc112c','band'],
+ 'Villarreal':['#ffe12b','#193c76','trim']
+}))
+const kitPatterns={
+ halves:'M24 5H32L36 17V44H24Z',
+ stripes:'M14 6H18V44H14ZM22 7H26V44H22ZM30 6H34V44H30Z',
+ pins:'M15 7h1v37h-1zM20 8h1v36h-1zM27 8h1v36h-1zM32 7h1v37h-1z',
+ hoops:'M12 12h24v5H12ZM12 22h24v5H12ZM12 32h24v5H12Z',
+ band:'M12 18h24v8H12Z',center:'M20 7h8v37h-8Z',
+ sash:'M12 30L34 8L36 16L12 40Z',chevron:'M12 13L24 21L36 13V19L24 27L12 19Z',
+ checks:'M12 10h6v6h-6zM24 10h6v6h-6zM18 16h6v6h-6zM30 16h6v6h-6zM12 22h6v6h-6zM24 22h6v6h-6zM18 28h6v6h-6zM30 28h6v6h-6zM12 34h6v6h-6zM24 34h6v6h-6z'
+}
+function shirt(name){
+ const [a,b,pattern,trim=b]=kits.get(name)||['#667085','#fff','trim']
+ const shape='M17 4Q24 11 31 4L39 7L47 18L39 23L36 19V43Q24 46 12 43V19L9 23L1 18L9 7Z'
+ const sleeves=pattern==='sleeves'||pattern==='halves'
+ return `<svg class="shirt" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+ <path fill="${a}" d="${shape}"/>
+ <path fill="${b}" d="${kitPatterns[pattern]||''}"/>
+ ${pattern==='center'?'<path d="M19 8V44M29 8V44" stroke="'+trim+'" stroke-width="2"/>':''}
+ <path fill="${sleeves?b:a}" d="M17 4L9 7L1 18L9 23L12 19Z"/>
+ <path fill="${pattern==='sleeves'?b:a}" d="M31 4L39 7L47 18L39 23L36 19Z"/>
+ <path d="M2 17L10 22M38 22L46 17" stroke="${trim}" stroke-width="2.8"/>
+ <path d="M12 19L17 5L15 26L17 41L12 43ZM36 19L31 5L33 26L31 41L36 43Z" fill="#10091e" opacity=".12"/>
+ <path fill="none" d="${shape}" stroke="#25131f" stroke-opacity=".32" stroke-linejoin="round"/>
+ <path d="M17 4Q24 10 31 4Q24 18 17 4" fill="#261623"/>
+ <path d="M17 4Q24 17 31 4" fill="none" stroke="${trim}" stroke-width="2.3"/>
+ <path d="M28 15h5v4l-2.5 2-2.5-2Z" fill="${a}" stroke="${b}" stroke-width="1.2"/>
+ <path d="M13 40Q24 43 35 40" fill="none" stroke="#16081c" opacity=".18"/>
+ </svg>`
+}
+const bizim=m=>[m.home,m.away].some(team=>/galatasaray/i.test(team))
+function card(m){
+ const date=m.kickoff?new Date(m.kickoff).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',weekday:'short',hour:'2-digit',minute:'2-digit'}):m.day?new Date(m.day).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric'}):valid(m)?'Maç sonu':'Saat bekleniyor'
+ const detail=m.week?m.week+'. hafta':m.stage||''
+ const link=/^tff-[0-9]+$/.test(m.id)?' · <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://www.tff.org/Default.aspx?pageID=29&amp;macId='+m.id.slice(4)+'">TFF ↗</a>':''
+ return '<article class="'+(bizim(m)?'aslan':'')+'"><div class="row"><small>'+esc([m.league,detail].filter(Boolean).join(' · '))+link+'</small><small>'+date+'</small></div><div class="clubs"><div>'+shirt(m.home)+esc(m.home)+'</div><span>'+(valid(m)?m.a+' – '+m.b:openMatch(m)?'×':m.state==='postponed'?'Ert.':'🔒')+'</span><div>'+shirt(m.away)+esc(m.away)+'</div></div><div class="pick">'+people.map(u=>{
+ const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?p.a+' – '+p.b:(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+points(m,p)+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Skor tahmini')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
+}
+function checkDeadline(){
+ if(!me)return
+ if(editing!==null&&!games.some(m=>m.id===editing&&openMatch(m))){
+   editing=null
+   $('box').close()
+   $('notice').textContent='Tahmin süresi kapandı. Yalnızca zamanında kaydedilen tahminler geçerli.'
+ }
+}
+function render(){
+ if(!me)return
+ checkDeadline()
+ clearTimeout(deadline)
+ const next=Math.min(...games.filter(openMatch).map(m=>Date.parse(m.kickoff)))
+ if(Number.isFinite(next))deadline=setTimeout(render,Math.max(1,Math.min(2147483647,next-Date.now()-offset)))
+ $('settings').hidden=false
+ const scores=people.map((u,i)=>'<div class="'+(i?'rightSeat':'leftSeat')+'">'+esc(u.name)+(me===u.id?' <small class="you">Sen</small>':'')+'<b>'+games.reduce((n,m)=>n+points(m,bet(m,u)),0)+'</b>puan</div>')
+ const visible=games.filter(m=>valid(m)===past&&(filter===3?bizim(m):!filter||(filter===1)===(m.league===leagues[0])))
+ const rounds=[...new Set(visible.map(m=>m.week).filter(Boolean))].sort((a,b)=>a-b)
+ if(!rounds.includes(week))week=0
+ const picker=rounds.length?'<label class="row">Süper Lig haftası<select style="width:auto" id="week"><option value="0">Tüm maçlar</option>'+rounds.map(w=>'<option value="'+w+'" '+(w===week?'selected':'')+'>'+w+'. hafta</option>').join('')+'</select></label>':''
+ const order=m=>m.kickoff||m.day?Date.parse(m.kickoff||m.day):(past?0:1e15)+(m.week||0)
+ const list=visible.filter(m=>!week||week===m.week).sort((a,b)=>(past?-1:1)*(order(a)-order(b)))
+ $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><div class="score">'+scores.join('<span class="heart" aria-label="Aynı takım, iki tahmin">♥</span>')+'</div><footer>Tam skor +3 &nbsp; · &nbsp; Doğru sonuç +1</footer></div><div class="row" id="switch"><span id="status">'+(demo?'Yerel fikstür · Bu cihazda kayıtlı':live?'● Ortak defter bağlı':'Ortak defter · Periyodik yenileme')+'</span>'+'<button id="swap">Çıkış yap</button>'+'</div><section><div class="row"><h1>'+(past?'Maç arşivi':'Maç takvimi')+'</h1><button id="past">'+(past?'Takvime dön':'Biten maçlar')+'</button></div><nav>'+['Tümü','Süper Lig','Avrupa','Galatasaray'].map((n,i)=>'<button data-filter="'+i+'" class="'+(filter===i?'on':'')+'">'+n+'</button>').join('')+'</nav>'+picker+'<p class="muted">2026/27 · '+list.length+' maç'+(past?'':' · '+list.filter(openMatch).length+' tahmine açık')+'</p>'+(list.map(card).join('')||'<p class="hint">Bu bölümde henüz maç yok.</p>')+'</section><p class="muted">Saatler Türkiye saatidir. Tahminler maç saatinde kilitlenir. Tahmin yoksa 0 puan. Puanlar normal süre sonucuna göre hesaplanır.</p>'
+}
+function modal(title,body,submit,action){
+ editing=null
+ $('notice').textContent=''
+ $('form').innerHTML='<div class="row"><h2>'+title+'</h2><button type="button" id="close" aria-label="Kapat">×</button></div>'+body+'<button class="primary">'+submit+'</button>'
+ $('close').onclick=()=>$('box').close();$('note').textContent='';$('box').showModal()
+ $('form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter||$('form').querySelector('.primary');btn.disabled=true;try{await action(Object.fromEntries(new FormData(e.target)));$('box').close()}catch(err){$('note').textContent=err.message}finally{btn.disabled=false}}
+}
+function predict(m){
+ if(!me||!m||!openMatch(m))return render()
+ const p=bets.find(x=>x.game===m.id&&x.player===me)
+ modal(esc(people.find(u=>u.id===me).name)+', skor ne olur?','<div class="row">'+['a','b'].map((k,i)=>'<label>'+esc(i?m.away:m.home)+'<input required type="number" min="0" max="99" name="'+k+'" value="'+(p?.[k]??'')+'"></label>').join('')+'</div><p id="outcome"></p>','Tahmini kaydet',async f=>{
+ if(!me||!games.some(g=>g.id===m.id&&openMatch(g)))throw Error('Tahmin süresi doldu.')
+ const row={game:m.id,player:me,a:+f.a,b:+f.b}
+ if(demo){if(p)Object.assign(p,row);else bets.push(row);persist();render()}
+ else{
+ const result=await db.from('bets').upsert(row)
+ if(result.error?.code==='42501'){await refresh();throw Error('Kayıt reddedildi. Maç saatini ve hesabını kontrol et.')}
+ check(result);await refresh()
+ }
+ })
+ editing=m.id
+ const [a,b]=$('form').querySelectorAll('input')
+ a.oninput=b.oninput=()=>$('outcome').textContent=!a.value||!b.value?'':+a.value===+b.value?'Beraberlik':(+a.value>+b.value?m.home:m.away)+' kazanır'
+ a.oninput()
+}
+$('app').onchange=e=>{if(e.target.id==='week'){week=Number(e.target.value);render()}}
+$('app').onclick=e=>{const t=e.target;if(t.id==='swap')return logout();if(t.id==='past')past=!past;else if(t.dataset.filter){filter=+t.dataset.filter;week=0}else if(t.dataset.game)return predict(games.find(m=>m.id===t.dataset.game));else return;render()}
+$('settings').onclick=()=>{
+ if(!me||!people.length)return
+ const users=[people.find(u=>u.id===me)]
+ modal('Bizim köşe',users.map((u,i)=>'<label>'+(i?'Diğer oyuncu':'Rumuzun')+'<input name="'+u.id+'" required maxlength="20" value="'+esc(u.name)+'"></label>').join('')+'<p>Tam skora 3, yalnızca kazananı ya da beraberliği bilene 1 puan. İkiniz de tahminleri hemen görebilirsiniz.</p>','Kaydet',async f=>{
+ if(users.some(u=>!f[u.id].trim()))throw Error('Rumuz boş olamaz.')
+ if(demo){users.forEach(u=>u.name=f[u.id].trim());persist();render()}
+ else{check(await db.from('players').update({name:f[me].trim()}).eq('id',me));await refresh()}
+ })
+}
+async function logout(){
+ if(!demo){const {error}=await db.auth.signOut({scope:'local'});if(error)return fail(error)}
+ location.reload()
+}
+function check(r){if(r.error)throw r.error;return r.data}
+async function localAuth(id,password){
+ const k='ikilik-demo-'+id
+ const saved=JSON.parse(localStorage.getItem(k))
+ const salt=saved?.salt||crypto.randomUUID()
+ const bytes=new TextEncoder()
+ const material=await crypto.subtle.importKey('raw',bytes.encode(password),'PBKDF2',false,['deriveBits'])
+ const hash=await crypto.subtle.deriveBits({name:'PBKDF2',salt:bytes.encode(salt),iterations:600000,hash:'SHA-256'},material,256)
+ const digest=Array.from(new Uint8Array(hash)).join('.')
+ if(saved&&saved.digest!==digest)throw Error('Deneme şifresi yanlış.')
+ if(!saved)localStorage.setItem(k,JSON.stringify({salt,digest}))
+ me=id
+ render()
+}
+function login(){
+ const identity=demo?'<label>Oyuncu<select name="player" id="player">'+people.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>').join('')+'</select></label><p id="hint" class="muted"></p>':'<label>Oyuncu<select name="player" autocomplete="username"><option value="cemre">Cemre</option><option value="tamer">Tamer</option></select></label><label><input type="checkbox" id="first" style="display:inline;width:auto"> İlk girişim · Şifre belirle</label><div id="activation" hidden><label>Kişisel giriş kodu<input name="code" id="code" autocomplete="off" autocapitalize="none" spellcheck="false"></label><small>Bu kodu yalnızca ilk girişte kullan. Aşağıya en az 8 karakterlik yeni şifreni yaz.</small></div>'
+ $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><h1 style="margin:18px 0">İki kişilik tribün</h1><footer>Tam skor +3 &nbsp; · &nbsp; Doğru sonuç +1 &nbsp; · &nbsp; Tahmin yok 0</footer></div><form id="entry" class="hint" style="max-width:410px;margin:24px auto"><h2>'+(demo?'Yerel deneme':'Tribüne giriş')+'</h2>'+identity+'<label>Şifre<input name="password" id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="enter">Giriş yap</button><p role="alert" id="error"></p><small>'+(demo?'2026/27 fikstürü · Kayıtlar bu tarayıcıda kalır. Gerçek şifreni kullanma.':'Yalnızca iki kayıtlı oyuncu giriş yapabilir.')+'</small></form>'
+ if(demo){
+ const update=()=>{
+ const fresh=!localStorage.getItem('ikilik-demo-'+$('player').value)
+ $('hint').textContent=fresh?'Bu oyuncu için en az 8 karakterlik deneme şifresi belirle.':'Bu cihazda belirlediğin deneme şifresini gir.'
+ $('password').minLength=8
+ $('password').autocomplete=fresh?'new-password':'current-password'
+ $('password').value=''
+ $('enter').textContent=fresh?'Şifre belirle ve gir':'Giriş yap'
+ }
+ $('player').onchange=update;update()
+ }
+ if(!demo)$('first').onchange=()=>{
+ const first=$('first').checked
+ $('activation').hidden=!first
+ $('code').required=first
+ $('password').minLength=8
+ $('password').autocomplete=first?'new-password':'current-password'
+ $('enter').textContent=first?'Şifre belirle ve gir':'Giriş yap'
+ $('error').textContent=''
+ }
+ $('entry').onsubmit=async e=>{
+ e.preventDefault()
+ const f=Object.fromEntries(new FormData(e.target)),btn=$('enter')
+ btn.disabled=true
+ try{
+ if(demo)await localAuth(f.player,f.password)
+ else{
+ const credentials={email:f.player+'@ikilik.example.com',password:f.password}
+ const first=$('first').checked
+ const result=first?await db.auth.signUp({...credentials,options:{data:{activation:f.code.trim()}}}):await db.auth.signInWithPassword(credentials)
+ if(result.error||!result.data.session)throw Error(first?'Hesap açılamadı. Oyuncuyu ve kişisel kodu kontrol et. Daha önce şifre belirlediysen normal giriş yap.':'Giriş yapılamadı. Oyuncu adını ve şifreni kontrol et.')
+ location.reload()
+ }
+ }catch(err){$('error').textContent=err.message;btn.disabled=false}
+ }
+}
+async function refresh(){
+ const id=++seq
+ const before=Date.now()
+ const time=await db.rpc('tribune_time')
+ if(!time.error&&time.data)offset=Date.parse(time.data)-(before+Date.now())/2
+ const users=check(await db.from('players').select().order('seat'))
+ const fixtures=[]
+ for(let offset=0;;offset+=400){
+ const page=check(await db.from('games').select('*,bets(*)').order('kickoff',{ascending:false}).order('id').range(offset,offset+399))
+ fixtures.push(...page)
+ if(page.length<400)break
+ }
+ if(id!==seq)return
+ if(users.length!==2)throw Error('İki oyuncu için SQL kurulumunu ve hesabını kontrol et.')
+ const all=fixtures.flatMap(m=>m.bets)
+ if(id!==seq)return
+ people=users;games=fixtures.map(m=>({...metadata.get(m.id),...m}));bets=all;render()
+}
+function fail(e){($('status')||$('app')).textContent='Bağlantı sorunu · '+e.message}
+async function start(){
+ $('box').onclose=()=>{editing=null}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&people.length)render()})
+ if(demo){read();return}
+ if(!URL_DB||!PUBLIC_KEY){$('app').textContent='Ortak kullanım için Supabase bağlantısını tamamlayın. Tahminler kapalı.';return}
+ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=()=>no(Error('Supabase yüklenemedi.'));document.head.append(s)})
+ db=supabase.createClient(URL_DB,PUBLIC_KEY)
+ me=check(await db.auth.getSession()).session?.user.id
+ if(!me)return login()
+ db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session&&session.user.id!==me))location.reload()})
+ $('app').innerHTML='<p id="status">Tribün açılıyor…</p><button id="swap">Çıkış yap</button>'
+ const reload=()=>refresh().catch(fail)
+ await reload()
+ let timer
+ db.channel('ikilik').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(timer);timer=setTimeout(reload,450)}).subscribe(state=>{live=state==='SUBSCRIBED';reload()})
+ setInterval(reload,60000)
+}
+start().catch(fail)
+</script></html>
