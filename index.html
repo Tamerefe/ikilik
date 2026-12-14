@@ -17,6 +17,14 @@
 #switch{margin-top:20px}
 nav button:last-child:not(.on){background:#fff0bd;border-color:#f3c04c;color:#8e0d22}
 @media(max-width:460px){nav{display:grid;grid-template-columns:1fr 1fr}.hero .label{font-size:10px;letter-spacing:1.6px}.score div{font-size:15px}}
+.reward{text-align:center;padding:0 8px 12px;color:#725956;font-size:13px}
+.reward b{color:#97142a}.rates{position:relative;max-width:350px;margin:auto;text-align:left}
+.rates summary{text-align:center;cursor:pointer;padding:5px}
+.rates table{width:100%;font-size:13px;color:inherit}
+.rates td,.rates th{padding:4px;text-align:right}
+.rates :is(td,th):first-child{text-align:left}
+.rates p{margin:6px 0;font-size:13px}
+@media(max-width:540px){.score b{font-size:clamp(26px,8.4vw,44px)}}
 </style>
 <header><strong>ikilik<i>♥</i></strong><button hidden id="settings">Bizim köşe</button></header>
 <div id="notice" role="status"></div><main id="app"></main>
@@ -27,7 +35,30 @@ const URL_DB='https://jzitkhmhtexbwlginulw.supabase.co', PUBLIC_KEY='sb_publisha
 const $=id=>document.getElementById(id), demo=!URL_DB&&location.protocol==='file:', leagues=['Süper Lig','Şampiyonlar Ligi','Avrupa Ligi','Konferans Ligi']
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const valid=m=>m.state==='finished'&&m.a!=null&&m.b!=null
-function points(m,p){return !p||!valid(m)?0:m.a===p.a&&m.b===p.b?3:Math.sign(m.a-m.b)===Math.sign(p.a-p.b)?1:0}
+const bigFour=new Set(['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor'])
+const rates=[
+ {label:'Diğer lig maçları',result:0.5,exact:1},
+ {label:'Tek büyük takım',result:1,exact:3},
+ {label:'Avrupa ve derbiler',result:2,exact:4}
+]
+const fmt=n=>n.toLocaleString('tr-TR')
+function rate(m){
+ if(leagues.slice(1).includes(m.league))return rates[2]
+ if(m.league!=='Süper Lig')return rates[1]
+ return rates[Number(bigFour.has(m.home))+Number(bigFour.has(m.away))]
+}
+function points(m,p){
+ if(!p||!valid(m))return 0
+ const r=rate(m)
+ if(m.a===p.a&&m.b===p.b)return r.exact
+ return Math.sign(m.a-m.b)===Math.sign(p.a-p.b)?r.result:0
+}
+function reward(m){
+ const r=rate(m)
+ const derby=m.league==='Süper Lig'&&r===rates[2]
+ return '<div class="reward">'+(derby?'<b>Derbi</b> · ':'')+'Doğru sonuç <b>+'+fmt(r.result)+'</b> · Tam skor <b>+'+r.exact+'</b></div>'
+}
+const rules='<details class="rates"><summary>Puanlama nasıl çalışıyor?</summary><table><thead><tr><th>Maç</th><th>Sonuç</th><th>Tam skor</th></tr></thead><tbody>'+rates.map(r=>'<tr><td>'+r.label+'</td><td>'+fmt(r.result)+'</td><td>'+r.exact+'</td></tr>').reverse().join('')+'</tbody></table><p>Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor’un kendi aralarındaki lig maçları derbi sayılır. Tam skorda yalnızca tam skor puanı verilir. Yanlış veya eksik tahmin 0 puandır.</p></details>'
 const openMatch=m=>m.state==='scheduled'&&Date.parse(m.kickoff)>Date.now()+offset
 let offset=0,editing=null,deadline,db,people=[],games=[],bets=[],me,filter=0,past=false,live=false,seq=0
 const key='ikilik-2026-27'
@@ -133,8 +164,8 @@ function card(m){
  const date=m.kickoff?new Date(m.kickoff).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',weekday:'short',hour:'2-digit',minute:'2-digit'}):m.day?new Date(m.day).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric'}):valid(m)?'Maç sonu':'Saat bekleniyor'
  const detail=m.week?m.week+'. hafta':m.stage||''
  const link=/^tff-[0-9]+$/.test(m.id)?' · <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://www.tff.org/Default.aspx?pageID=29&amp;macId='+m.id.slice(4)+'">TFF ↗</a>':''
- return '<article class="'+(bizim(m)?'aslan':'')+'"><div class="row"><small>'+esc([m.league,detail].filter(Boolean).join(' · '))+link+'</small><small>'+date+'</small></div><div class="clubs"><div>'+shirt(m.home)+esc(m.home)+'</div><span>'+(valid(m)?m.a+' – '+m.b:openMatch(m)?'×':m.state==='postponed'?'Ert.':'🔒')+'</span><div>'+shirt(m.away)+esc(m.away)+'</div></div><div class="pick">'+people.map(u=>{
- const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?p.a+' – '+p.b:(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+points(m,p)+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Skor tahmini')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
+ return '<article class="'+(bizim(m)?'aslan':'')+'"><div class="row"><small>'+esc([m.league,detail].filter(Boolean).join(' · '))+link+'</small><small>'+date+'</small></div><div class="clubs"><div>'+shirt(m.home)+esc(m.home)+'</div><span>'+(valid(m)?m.a+' – '+m.b:openMatch(m)?'×':m.state==='postponed'?'Ert.':'🔒')+'</span><div>'+shirt(m.away)+esc(m.away)+'</div></div>'+reward(m)+'<div class="pick">'+people.map(u=>{
+ const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?p.a+' – '+p.b:(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+fmt(points(m,p))+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Skor tahmini')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
 }
 function checkDeadline(){
  if(!me)return
@@ -151,14 +182,14 @@ function render(){
  const next=Math.min(...games.filter(openMatch).map(m=>Date.parse(m.kickoff)))
  if(Number.isFinite(next))deadline=setTimeout(render,Math.max(1,Math.min(2147483647,next-Date.now()-offset)))
  $('settings').hidden=false
- const scores=people.map((u,i)=>'<div class="'+(i?'rightSeat':'leftSeat')+'">'+esc(u.name)+(me===u.id?' <small class="you">Sen</small>':'')+'<b>'+games.reduce((n,m)=>n+points(m,bet(m,u)),0)+'</b>puan</div>')
+ const scores=people.map((u,i)=>'<div class="'+(i?'rightSeat':'leftSeat')+'">'+esc(u.name)+(me===u.id?' <small class="you">Sen</small>':'')+'<b>'+fmt(games.reduce((n,m)=>n+points(m,bet(m,u)),0))+'</b>puan</div>')
  const visible=games.filter(m=>valid(m)===past&&(filter===3?bizim(m):!filter||(filter===1)===(m.league===leagues[0])))
  const rounds=[...new Set(visible.map(m=>m.week).filter(Boolean))].sort((a,b)=>a-b)
  if(!rounds.includes(week))week=0
  const picker=rounds.length?'<label class="row">Süper Lig haftası<select style="width:auto" id="week"><option value="0">Tüm maçlar</option>'+rounds.map(w=>'<option value="'+w+'" '+(w===week?'selected':'')+'>'+w+'. hafta</option>').join('')+'</select></label>':''
  const order=m=>m.kickoff||m.day?Date.parse(m.kickoff||m.day):(past?0:1e15)+(m.week||0)
  const list=visible.filter(m=>!week||week===m.week).sort((a,b)=>(past?-1:1)*(order(a)-order(b)))
- $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><div class="score">'+scores.join('<span class="heart" aria-label="Aynı takım, iki tahmin">♥</span>')+'</div><footer>Tam skor +3 &nbsp; · &nbsp; Doğru sonuç +1</footer></div><div class="row" id="switch"><span id="status">'+(demo?'Yerel fikstür · Bu cihazda kayıtlı':live?'● Ortak defter bağlı':'Ortak defter · Periyodik yenileme')+'</span>'+'<button id="swap">Çıkış yap</button>'+'</div><section><div class="row"><h1>'+(past?'Maç arşivi':'Maç takvimi')+'</h1><button id="past">'+(past?'Takvime dön':'Biten maçlar')+'</button></div><nav>'+['Tümü','Süper Lig','Avrupa','Galatasaray'].map((n,i)=>'<button data-filter="'+i+'" class="'+(filter===i?'on':'')+'">'+n+'</button>').join('')+'</nav>'+picker+'<p class="muted">2026/27 · '+list.length+' maç'+(past?'':' · '+list.filter(openMatch).length+' tahmine açık')+'</p>'+(list.map(card).join('')||'<p class="hint">Bu bölümde henüz maç yok.</p>')+'</section><p class="muted">Saatler Türkiye saatidir. Tahminler maç saatinde kilitlenir. Tahmin yoksa 0 puan. Puanlar normal süre sonucuna göre hesaplanır.</p>'
+ $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><div class="score">'+scores.join('<span class="heart" aria-label="Aynı takım, iki tahmin">♥</span>')+'</div><footer>'+rules+'</footer></div><div class="row" id="switch"><span id="status">'+(demo?'Yerel fikstür · Bu cihazda kayıtlı':live?'● Ortak defter bağlı':'Ortak defter · Periyodik yenileme')+'</span>'+'<button id="swap">Çıkış yap</button>'+'</div><section><div class="row"><h1>'+(past?'Maç arşivi':'Maç takvimi')+'</h1><button id="past">'+(past?'Takvime dön':'Biten maçlar')+'</button></div><nav>'+['Tümü','Süper Lig','Avrupa','Galatasaray'].map((n,i)=>'<button data-filter="'+i+'" class="'+(filter===i?'on':'')+'">'+n+'</button>').join('')+'</nav>'+picker+'<p class="muted">2026/27 · '+list.length+' maç'+(past?'':' · '+list.filter(openMatch).length+' tahmine açık')+'</p>'+(list.map(card).join('')||'<p class="hint">Bu bölümde henüz maç yok.</p>')+'</section><p class="muted">Saatler Türkiye saatidir. Tahminler maç saatinde kilitlenir. Tahmin yoksa 0 puan. Puanlar normal süre sonucuna göre hesaplanır.</p>'
 }
 function modal(title,body,submit,action){
  editing=null
@@ -170,7 +201,7 @@ function modal(title,body,submit,action){
 function predict(m){
  if(!me||!m||!openMatch(m))return render()
  const p=bets.find(x=>x.game===m.id&&x.player===me)
- modal(esc(people.find(u=>u.id===me).name)+', skor ne olur?','<div class="row">'+['a','b'].map((k,i)=>'<label>'+esc(i?m.away:m.home)+'<input required type="number" min="0" max="99" name="'+k+'" value="'+(p?.[k]??'')+'"></label>').join('')+'</div><p id="outcome"></p>','Tahmini kaydet',async f=>{
+ modal(esc(people.find(u=>u.id===me).name)+', skor ne olur?',reward(m)+'<div class="row">'+['a','b'].map((k,i)=>'<label>'+esc(i?m.away:m.home)+'<input required type="number" min="0" max="99" name="'+k+'" value="'+(p?.[k]??'')+'"></label>').join('')+'</div><p id="outcome"></p>','Tahmini kaydet',async f=>{
  if(!me||!games.some(g=>g.id===m.id&&openMatch(g)))throw Error('Tahmin süresi doldu.')
  const row={game:m.id,player:me,a:+f.a,b:+f.b}
  if(demo){if(p)Object.assign(p,row);else bets.push(row);persist();render()}
@@ -190,7 +221,7 @@ $('app').onclick=e=>{const t=e.target;if(t.id==='swap')return logout();if(t.id==
 $('settings').onclick=()=>{
  if(!me||!people.length)return
  const users=[people.find(u=>u.id===me)]
- modal('Bizim köşe',users.map((u,i)=>'<label>'+(i?'Diğer oyuncu':'Rumuzun')+'<input name="'+u.id+'" required maxlength="20" value="'+esc(u.name)+'"></label>').join('')+'<p>Tam skora 3, yalnızca kazananı ya da beraberliği bilene 1 puan. İkiniz de tahminleri hemen görebilirsiniz.</p>','Kaydet',async f=>{
+ modal('Bizim köşe',users.map((u,i)=>'<label>'+(i?'Diğer oyuncu':'Rumuzun')+'<input name="'+u.id+'" required maxlength="20" value="'+esc(u.name)+'"></label>').join('')+rules+'<p> İkiniz de tahminleri hemen görebilirsiniz.</p>','Kaydet',async f=>{
  if(users.some(u=>!f[u.id].trim()))throw Error('Rumuz boş olamaz.')
  if(demo){users.forEach(u=>u.name=f[u.id].trim());persist();render()}
  else{check(await db.from('players').update({name:f[me].trim()}).eq('id',me));await refresh()}
@@ -216,7 +247,7 @@ async function localAuth(id,password){
 }
 function login(){
  const identity=demo?'<label>Oyuncu<select name="player" id="player">'+people.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>').join('')+'</select></label><p id="hint" class="muted"></p>':'<label>Oyuncu<select name="player" autocomplete="username"><option value="cemre">Cemre</option><option value="tamer">Tamer</option></select></label><label><input type="checkbox" id="first" style="display:inline;width:auto"> İlk girişim · Şifre belirle</label><div id="activation" hidden><label>Kişisel giriş kodu<input name="code" id="code" autocomplete="off" autocapitalize="none" spellcheck="false"></label><small>Bu kodu yalnızca ilk girişte kullan. Aşağıya en az 8 karakterlik yeni şifreni yaz.</small></div>'
- $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><h1 style="margin:18px 0">İki kişilik tribün</h1><footer>Tam skor +3 &nbsp; · &nbsp; Doğru sonuç +1 &nbsp; · &nbsp; Tahmin yok 0</footer></div><form id="entry" class="hint" style="max-width:410px;margin:24px auto"><h2>'+(demo?'Yerel deneme':'Tribüne giriş')+'</h2>'+identity+'<label>Şifre<input name="password" id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="enter">Giriş yap</button><p role="alert" id="error"></p><small>'+(demo?'2026/27 fikstürü · Kayıtlar bu tarayıcıda kalır. Gerçek şifreni kullanma.':'Yalnızca iki kayıtlı oyuncu giriş yapabilir.')+'</small></form>'
+ $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><h1 style="margin:18px 0">İki kişilik tribün</h1><footer>'+rules+'</footer></div><form id="entry" class="hint" style="max-width:410px;margin:24px auto"><h2>'+(demo?'Yerel deneme':'Tribüne giriş')+'</h2>'+identity+'<label>Şifre<input name="password" id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="enter">Giriş yap</button><p role="alert" id="error"></p><small>'+(demo?'2026/27 fikstürü · Kayıtlar bu tarayıcıda kalır. Gerçek şifreni kullanma.':'Yalnızca iki kayıtlı oyuncu giriş yapabilir.')+'</small></form>'
  if(demo){
  const update=()=>{
  const fresh=!localStorage.getItem('ikilik-demo-'+$('player').value)
