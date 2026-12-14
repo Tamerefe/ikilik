@@ -51,7 +51,7 @@ function points(m,p){
  if(!p||!valid(m))return 0
  const r=rate(m)
  if(m.a===p.a&&m.b===p.b)return r.exact
- return Math.sign(m.a-m.b)===Math.sign(p.a-p.b)?r.result:0
+ return Math.sign(m.a-m.b)===(p.outcome??Math.sign(p.a-p.b))?r.result:0
 }
 function reward(m){
  const r=rate(m)
@@ -72,7 +72,11 @@ function read(){
  bets=data?.bets||[]
  login()
 }
-const bet=(m,u)=>bets.find(p=>p.game===m.id&&p.player===u.id)
+const bet=(m,u)=>bets.find(p=>p.game===m.id&&p.player===u.id)??(valid(m)?m.past_picks?.find(p=>p.seat===u.seat):undefined)
+function pickLabel(m,p){
+ if(p.a!=null&&p.b!=null)return p.a+' – '+p.b
+ return p.outcome===0?'Beraberlik':esc(p.outcome===1?m.home:m.away)+' kazanır'
+}
 // Gövde, ikinci renk, desen ve isteğe bağlı yaka rengi.
 const kits=new Map(Object.entries({
  'Galatasaray':['#b00828','#ffb612','halves','#740c1e'],
@@ -165,7 +169,7 @@ function card(m){
  const detail=m.week?m.week+'. hafta':m.stage||''
  const link=/^tff-[0-9]+$/.test(m.id)?' · <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://www.tff.org/Default.aspx?pageID=29&amp;macId='+m.id.slice(4)+'">TFF ↗</a>':''
  return '<article class="'+(bizim(m)?'aslan':'')+'"><div class="row"><small>'+esc([m.league,detail].filter(Boolean).join(' · '))+link+'</small><small>'+date+'</small></div><div class="clubs"><div>'+shirt(m.home)+esc(m.home)+'</div><span>'+(valid(m)?m.a+' – '+m.b:openMatch(m)?'×':m.state==='postponed'?'Ert.':'🔒')+'</span><div>'+shirt(m.away)+esc(m.away)+'</div></div>'+reward(m)+'<div class="pick">'+people.map(u=>{
- const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?p.a+' – '+p.b:(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+fmt(points(m,p))+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Skor tahmini')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
+ const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?pickLabel(m,p):(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+fmt(points(m,p))+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Skor tahmini')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
 }
 function checkDeadline(){
  if(!me)return
@@ -292,15 +296,16 @@ async function refresh(){
  const users=check(await db.from('players').select().order('seat'))
  const fixtures=[]
  for(let offset=0;;offset+=400){
- const page=check(await db.from('games').select('*,bets(*)').order('kickoff',{ascending:false}).order('id').range(offset,offset+399))
+ const page=check(await db.from('games').select('*,bets(*),past_picks(*)').order('kickoff',{ascending:false}).order('id').range(offset,offset+399))
  fixtures.push(...page)
  if(page.length<400)break
  }
  if(id!==seq)return
- if(users.length!==2)throw Error('İki oyuncu için SQL kurulumunu ve hesabını kontrol et.')
+ if(!users.some(u=>u.id===me))throw Error('Bu hesap için oyuncu kaydı bulunamadı.')
  const all=fixtures.flatMap(m=>m.bets)
  if(id!==seq)return
- people=users;games=fixtures.map(m=>({...metadata.get(m.id),...m}));bets=all;render()
+ people=['Cemre','Tamer'].map((name,i)=>users.find(u=>u.seat===i+1)??{seat:i+1,name,id:null})
+ games=fixtures.map(m=>({...metadata.get(m.id),...m}));bets=all;render()
 }
 function fail(e){($('status')||$('app')).textContent='Bağlantı sorunu · '+e.message}
 async function start(){
