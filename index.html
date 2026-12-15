@@ -63,30 +63,29 @@ const $=id=>document.getElementById(id), demo=!URL_DB&&location.protocol==='file
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const valid=m=>m.state==='finished'&&m.a!=null&&m.b!=null
 const bigFour=new Set(['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor'])
+const featured=m=>bigFour.has(m.home)||bigFour.has(m.away)
 const rates=[
- {label:'Diğer lig maçları',result:0.5,exact:1},
- {label:'Tek büyük takım',result:1,exact:3},
+ {label:'Derbi dışı Süper Lig',result:1,exact:3},
  {label:'Avrupa ve derbiler',result:2,exact:4}
 ]
 const fmt=n=>n.toLocaleString('tr-TR')
 function rate(m){
- if(leagues.slice(1).includes(m.league))return rates[2]
- if(m.league!=='Süper Lig')return rates[1]
- return rates[Number(bigFour.has(m.home))+Number(bigFour.has(m.away))]
+ if(!featured(m))return null
+ return leagues.slice(1).includes(m.league)||(bigFour.has(m.home)&&bigFour.has(m.away))?rates[1]:rates[0]
 }
 function points(m,p){
- if(!p||!valid(m))return 0
+ if(!p||!valid(m)||!featured(m))return 0
  const r=rate(m)
  if(m.a===p.a&&m.b===p.b)return r.exact
  return Math.sign(m.a-m.b)===(p.outcome??Math.sign(p.a-p.b))?r.result:0
 }
 function reward(m){
  const r=rate(m)
- const derby=m.league==='Süper Lig'&&r===rates[2]
+ const derby=m.league==='Süper Lig'&&r===rates[1]
  return '<div class="reward">'+(derby?'<b>Derbi</b> · ':'')+'Doğru sonuç <b>+'+fmt(r.result)+'</b> · Tam skor <b>+'+r.exact+'</b></div>'
 }
 const rules='<details class="rates"><summary>Puanlama nasıl çalışıyor?</summary><table><thead><tr><th>Maç</th><th>Sonuç</th><th>Tam skor</th></tr></thead><tbody>'+rates.map(r=>'<tr><td>'+r.label+'</td><td>'+fmt(r.result)+'</td><td>'+r.exact+'</td></tr>').reverse().join('')+'</tbody></table><p>Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor’un kendi aralarındaki lig maçları derbi sayılır. Tam skorda yalnızca tam skor puanı verilir. Yanlış veya eksik tahmin 0 puandır.</p></details>'
-const openMatch=m=>m.state==='scheduled'&&Date.parse(m.kickoff)>Date.now()+offset
+const openMatch=m=>featured(m)&&m.state==='scheduled'&&Date.parse(m.kickoff)>Date.now()+offset
 let offset=0,editing=null,deadline,db,people=[],games=[],bets=[],me,filter=0,past=false,live=false,seq=0
 const key='ikilik-2026-27'
 const metadata=new Map(seasonGames.map(g=>[g.id,g]))
@@ -95,7 +94,7 @@ function persist(){localStorage.setItem(key,JSON.stringify({people,bets}))}
 function read(){
  const data=JSON.parse(localStorage.getItem(key))
  people=data?.people||JSON.parse(localStorage.getItem('ikilik-v1'))?.people||[{id:'a',name:'Cemre'},{id:'b',name:'Tamer'}]
- games=seasonGames
+ games=seasonGames.filter(featured)
  bets=data?.bets||[]
  login()
 }
@@ -253,7 +252,7 @@ function badges(u,i,history){
   ['🦁','Gerçek Aslan','5 doğru Galatasaray tahmini',hits.filter(bizim).length,5],
   ['🎯','Keskin nişancı','5 tam skor',exact.length,5],
   ['🌍','Avrupa fatihi','3 doğru Avrupa tahmini',hits.filter(m=>leagues.slice(1).includes(m.league)).length,3],
-  ['🔥','Derbi ustası','2 doğru derbi tahmini',hits.filter(m=>m.league===leagues[0]&&rate(m)===rates[2]).length,2],
+  ['🔥','Derbi ustası','2 doğru derbi tahmini',hits.filter(m=>m.league===leagues[0]&&rate(m)===rates[1]).length,2],
   ['👑','Haftanın yıldızı','Bir haftayı tek başına önde bitir',history.filter(w=>w.winner===i).length,1],
   ['💞','Aynı kalp','İkiniz de aynı maçta tam skoru bilin',exact.filter(m=>points(m,bet(m,people[1-i]))===rate(m).exact).length,1],
   ['🏆','Üç kupa','3 hafta kazan',history.filter(w=>w.winner===i).length,3]
@@ -486,7 +485,7 @@ async function refresh(){
  const fixtures=[]
  for(let offset=0;;offset+=400){
  const page=check(await db.from('games').select('*,bets(*),past_picks(*)').order('kickoff',{ascending:false}).order('id').range(offset,offset+399))
- fixtures.push(...page)
+  fixtures.push(...page.filter(featured))
  if(page.length<400)break
  }
  if(id!==seq)return
