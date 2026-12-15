@@ -357,6 +357,15 @@ $('settings').onclick=()=>{
 }
 const canPush=()=>window.isSecureContext&&'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window
 const pushRpc=async(op,subscription)=>check(await db.rpc('ikilik_device',{op,sub:subscription?.toJSON()||null}))
+function pushError(err,step){
+ if(err.name==='NotAllowedError'||Notification.permission==='denied')return 'Bildirim izni kapalı. Chrome site izinlerini ve telefonun tarayıcı bildirim ayarlarını kontrol et.'
+ if(err.name==='InvalidStateError')return 'Tarayıcıda eski bir abonelik var. Sayfayı yenileyip tekrar dene.'
+ if(err.message==='Invalid device')return 'Sunucu cihazın bildirim adresini veya anahtarlarını kabul etmedi. (Cihaz kaydı)'
+ if(err.message==='Device limit')return 'Cihaz sınırına ulaştın. Önce eski bir cihazdaki bildirimleri kapat.'
+ if(err.message==='Device not registered')return 'Bu cihaz başka bir hesaba kayıtlı olabilir. Önce o hesaptan bildirimleri kapat.'
+ if(err.code==='42501'||err.message==='Access denied')return 'Bildirim kaydı için çıkış yapıp yeniden giriş yap.'
+ return step+' tamamlanamadı. Bağlantını kontrol edip tekrar dene. ('+(err.code||err.name||'Bağlantı')+')'
+}
 async function removeDevice(sub){
  if(!sub)return
  try{await pushRpc('off',sub)}finally{await sub.unsubscribe()}
@@ -385,21 +394,27 @@ $('alerts').onclick=async()=>{
   controls.onclick=async e=>{
    const op=e.target.dataset.op
    if(!op)return
+   let step=op==='off'?'Bildirimleri kapatma':op==='test'?'Deneme bildirimi':'İzin isteği'
    for(const b of controls.children)b.disabled=true
    try{
     if(op==='off'){
      await removeDevice(sub);sub=null;enabled=false;info.textContent='Bu cihazda bildirimler kapatıldı.'
     }else{
      if(op==='on'){
-      if(await Notification.requestPermission()!=='granted'){info.textContent='İzin verilmedi. Bildirimleri tarayıcı ayarlarından açabilirsin.';return}
-      if(sub&&!enabled){await sub.unsubscribe();sub=null}
+      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){info.textContent='İzin verilmedi. Bildirimleri tarayıcı ayarlarından açabilirsin.';return}
+      step='Tarayıcı aboneliği'
       const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0))
-      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes})
+      const previous=sub?.options?.applicationServerKey
+      if(previous&&(previous.byteLength!==bytes.length||new Uint8Array(previous).some((n,i)=>n!==bytes[i]))){
+       await sub.unsubscribe();sub=null
+      }
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes})
+      step='Sunucuda cihaz kaydı'
      }
      await pushRpc(op,sub);enabled=true
      info.textContent='Bildirimler açık. Deneme bildirimi yaklaşık bir dakika içinde gelir. Dakikada bir kez deneyebilirsin.'
     }
-   }catch{info.textContent='İşlem tamamlanamadı. Bildirim izinlerini ve bağlantını kontrol edip tekrar dene.'}
+   }catch(err){info.textContent=pushError(err,step)}
    finally{draw()}
   }
  }catch{info.textContent='Bildirim servisine bağlanılamadı. Sayfayı yenileyip tekrar dene.'}
