@@ -89,7 +89,11 @@ function reward(m){
  return '<div class="reward">'+(isDerby(m)?'<b>Derbi</b> · ':'')+'Doğru sonuç <b>+'+fmt(r.result)+'</b> · Tam skor <b>+'+fmt(r.exact)+'</b></div>'
 }
 const rules='<details class="rates"><summary>Puanlama nasıl çalışıyor?</summary><table><thead><tr><th>Maç</th><th>Sonuç</th><th>Tam skor</th></tr></thead><tbody>'+rates.map(r=>'<tr><td>'+r.label+'</td><td>'+fmt(r.result)+'</td><td>'+fmt(r.exact)+'</td></tr>').reverse().join('')+'</tbody></table><p>Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor’un kendi aralarındaki lig maçları derbi sayılır. Galatasaray’ın oynadığı derbilerde Galatasaray puanları geçerlidir. Tam skorda yalnızca tam skor puanı verilir. Yanlış veya eksik tahmin 0 puandır.</p></details>'
-const openMatch=m=>featured(m)&&m.state==='scheduled'&&Date.parse(m.kickoff)>Date.now()+offset
+const nextMonday=now=>monday(now)+7*dayMs-3*3600000 // Türkiye saatiyle 00.00
+function openMatch(m){
+ const now=Date.now()+offset,kickoff=Date.parse(m.kickoff)
+ return featured(m)&&m.state==='scheduled'&&kickoff>now&&kickoff<nextMonday(now)
+}
 let offset=0,editing=null,deadline,db,people=[],games=[],bets=[],me,filter=0,past=false,live=false,seq=0
 const key='ikilik-2026-27'
 const metadata=new Map(seasonGames.map(g=>[g.id,g]))
@@ -195,11 +199,14 @@ function shirt(name){
 }
 const bizim=m=>[m.home,m.away].some(team=>/galatasaray/i.test(team))
 function card(m){
+ const now=Date.now()+offset,kickoff=Date.parse(m.kickoff)
+ const locked=m.state==='scheduled'&&kickoff>=nextMonday(now)
+ const lockText=locked?weekDate(monday(kickoff))+' 00.00’da açılır':'Tahmin kapalı'
  const date=m.kickoff?new Date(m.kickoff).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',weekday:'short',hour:'2-digit',minute:'2-digit'}):m.day?new Date(m.day).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric'}):valid(m)?'Maç sonu':'Saat bekleniyor'
  const detail=m.week?m.week+'. hafta':m.stage||''
  const link=/^tff-[0-9]+$/.test(m.id)?' · <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://www.tff.org/Default.aspx?pageID=29&amp;macId='+m.id.slice(4)+'">TFF ↗</a>':''
  return '<article class="'+(bizim(m)?'aslan':'')+'"><div class="row"><small>'+esc([m.league,detail].filter(Boolean).join(' · '))+link+'</small><small>'+date+'</small></div><div class="clubs"><div>'+shirt(m.home)+esc(m.home)+'</div><span>'+(valid(m)?m.a+' – '+m.b:openMatch(m)?'×':m.state==='postponed'?'Ert.':'🔒')+'</span><div>'+shirt(m.away)+esc(m.away)+'</div></div>'+reward(m)+'<div class="pick">'+people.map(u=>{
- const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?pickLabel(m,p):(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+fmt(points(m,p))+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Tahmin yap')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
+ const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?pickLabel(m,p):(valid(m)||kickoff<=now&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+fmt(points(m,p))+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Tahmin yap')+'</button>':valid(m)?'':'<small>'+lockText+'</small>')+'</div></article>'
 }
 function checkDeadline(){
  if(!me)return
@@ -288,7 +295,7 @@ function render(){
  if(!me)return
  checkDeadline()
  clearTimeout(deadline)
- const next=Math.min(...games.filter(openMatch).map(m=>Date.parse(m.kickoff)))
+ const next=Math.min(nextMonday(Date.now()+offset),...games.filter(openMatch).map(m=>Date.parse(m.kickoff)))
  if(Number.isFinite(next))deadline=setTimeout(render,Math.max(1,Math.min(2147483647,next-Date.now()-offset)))
  $('settings').hidden=false
  $('alerts').hidden=demo
@@ -299,7 +306,7 @@ function render(){
  const picker=rounds.length?'<label class="row">Süper Lig haftası<select style="width:auto" id="week"><option value="0">Tüm maçlar</option>'+rounds.map(w=>'<option value="'+w+'" '+(w===week?'selected':'')+'>'+w+'. hafta</option>').join('')+'</select></label>':''
  const order=m=>m.kickoff||m.day?Date.parse(m.kickoff||m.day):(past?0:1e15)+(m.week||0)
  const list=visible.filter(m=>!week||week===m.week).sort((a,b)=>(past?-1:1)*(order(a)-order(b)))
- $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><div class="score">'+scores.join('<span class="heart" aria-label="Aynı takım, iki tahmin">♥</span>')+'</div><footer>'+rules+'</footer></div><div class="row" id="switch"><span id="status">'+(demo?'Yerel fikstür · Bu cihazda kayıtlı':live?'● Ortak defter bağlı':'Ortak defter · Periyodik yenileme')+'</span>'+'<button id="swap">Çıkış yap</button>'+'</div><section><div class="row"><h1>'+(past?'Maç arşivi':'Maç takvimi')+'</h1><button id="past">'+(past?'Takvime dön':'Biten maçlar')+'</button></div><nav>'+['Tümü','Süper Lig','Avrupa','Galatasaray'].map((n,i)=>'<button data-filter="'+i+'" class="'+(filter===i?'on':'')+'">'+n+'</button>').join('')+'</nav>'+picker+'<p class="muted">2026/27 · '+list.length+' maç'+(past?'':' · '+list.filter(openMatch).length+' tahmine açık')+'</p>'+(list.map(card).join('')||'<p class="hint">Bu bölümde henüz maç yok.</p>')+'</section><p class="muted">Saatler Türkiye saatidir. Tahminler maç saatinde kilitlenir. Tahmin yoksa 0 puan. Puanlar normal süre sonucuna göre hesaplanır.</p>'
+ $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><div class="score">'+scores.join('<span class="heart" aria-label="Aynı takım, iki tahmin">♥</span>')+'</div><footer>'+rules+'</footer></div><div class="row" id="switch"><span id="status">'+(demo?'Yerel fikstür · Bu cihazda kayıtlı':live?'● Ortak defter bağlı':'Ortak defter · Periyodik yenileme')+'</span>'+'<button id="swap">Çıkış yap</button>'+'</div><section><div class="row"><h1>'+(past?'Maç arşivi':'Maç takvimi')+'</h1><button id="past">'+(past?'Takvime dön':'Biten maçlar')+'</button></div><nav>'+['Tümü','Süper Lig','Avrupa','Galatasaray'].map((n,i)=>'<button data-filter="'+i+'" class="'+(filter===i?'on':'')+'">'+n+'</button>').join('')+'</nav>'+picker+'<p class="muted">2026/27 · '+list.length+' maç'+(past?'':' · '+list.filter(openMatch).length+' tahmine açık')+'</p>'+(list.map(card).join('')||'<p class="hint">Bu bölümde henüz maç yok.</p>')+'</section><p class="muted">Tahminler her pazartesi Türkiye saatiyle 00.00’da o haftanın maçları için açılır ve maç başladığında kilitlenir. Tahmin yoksa 0 puan. Puanlar normal süre sonucuna göre hesaplanır.</p>'
  $('switch').insertAdjacentHTML('afterend',weeklyPanel())
  $('trophies').onclick=showTrophies
 }
