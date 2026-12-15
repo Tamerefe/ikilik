@@ -25,6 +25,30 @@ nav button:last-child:not(.on){background:#fff0bd;border-color:#f3c04c;color:#8e
 .rates :is(td,th):first-child{text-align:left}
 .rates p{margin:6px 0;font-size:13px}
 @media(max-width:540px){.score b{font-size:clamp(26px,8.4vw,44px)}}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 16px}
+.options label,#choices label{cursor:pointer;margin:0;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:1px solid #e2d6ca;background:#fff}
+.options label:has(:checked),#choices label:has(:checked){background:#fff1c4;border-color:#a60d29;color:#850e22}
+#form input[type=radio]{accent-color:#900f26;width:17px;height:17px;flex:none;margin:0}
+#choices label{margin:7px 0;overflow-wrap:anywhere}
+#form fieldset{border:0;margin:0;padding:0;min-width:0}
+#form fieldset[hidden]{display:none}
+#form .primary{width:100%}
+#form .reward{padding:14px 0 5px}
+.weekly{margin:14px 0 0;border:1px solid #e7cd8b;border-radius:18px;background:linear-gradient(110deg,#fffdf6,#fff0c7);padding:16px}
+.weekly h2{font-size:20px;letter-spacing:-.4px;line-height:1.25;margin:5px 0}
+.weekly small,.medals small{color:#8d291f}
+.weekly p,.medals p{font-size:13px;margin:6px 0}
+.weekly button{font-size:13px;padding:9px 12px}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.race span{background:#ffffffbf;padding:8px 10px;border-radius:10px;overflow-wrap:anywhere;font-size:14px}
+.race b{float:right;color:#960e21}
+.medals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.medals>div{background:#fff;border:1px solid #e8dfcf;border-radius:14px;padding:12px;overflow-wrap:anywhere}
+.medals .won{background:#fff2ca;border-color:#e3b64c}
+.medals i{display:block;font-size:25px;font-style:normal;margin-bottom:6px}
+.medals progress{width:100%;height:7px;accent-color:#9b152b}
+.prizeHistory{padding:12px 0;border-top:1px dashed #d9c6ac;font-size:14px;overflow-wrap:anywhere}
+.prizeHistory p{margin:3px 0}
 </style>
 <header><strong>ikilik<i>♥</i></strong><button hidden id="settings">Bizim köşe</button></header>
 <div id="notice" role="status"></div><main id="app"></main>
@@ -169,7 +193,7 @@ function card(m){
  const detail=m.week?m.week+'. hafta':m.stage||''
  const link=/^tff-[0-9]+$/.test(m.id)?' · <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://www.tff.org/Default.aspx?pageID=29&amp;macId='+m.id.slice(4)+'">TFF ↗</a>':''
  return '<article class="'+(bizim(m)?'aslan':'')+'"><div class="row"><small>'+esc([m.league,detail].filter(Boolean).join(' · '))+link+'</small><small>'+date+'</small></div><div class="clubs"><div>'+shirt(m.home)+esc(m.home)+'</div><span>'+(valid(m)?m.a+' – '+m.b:openMatch(m)?'×':m.state==='postponed'?'Ert.':'🔒')+'</span><div>'+shirt(m.away)+esc(m.away)+'</div></div>'+reward(m)+'<div class="pick">'+people.map(u=>{
- const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?pickLabel(m,p):(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+fmt(points(m,p))+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Skor tahmini')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
+ const p=bet(m,u);return '<span>'+esc(u.name)+'<b>'+(p?pickLabel(m,p):(valid(m)||m.kickoff&&!openMatch(m)&&m.state!=='postponed')?'Tahmin yok · 0 puan':'—')+'</b>'+(valid(m)&&p?' · '+fmt(points(m,p))+' puan':'')+'</span>'}).join('')+(openMatch(m)?'<button class="action" data-game="'+esc(m.id)+'">'+(bets.some(p=>p.game===m.id&&p.player===me)?'Düzenle':'Tahmin yap')+'</button>':valid(m)?'':'<small>Tahmin kapalı</small>')+'</div></article>'
 }
 function checkDeadline(){
  if(!me)return
@@ -178,6 +202,81 @@ function checkDeadline(){
    $('box').close()
    $('notice').textContent='Tahmin süresi kapandı. Yalnızca zamanında kaydedilen tahminler geçerli.'
  }
+}
+const prizes=[
+ ['☕','Kahve randevusu','Kaybeden, kazanana en sevdiği kahveyi ısmarlar.'],
+ ['🍿','Film gecesi','Filmi kazanan seçer, atıştırmalıkları diğeri hazırlar.'],
+ ['🍰','Tatlı molası','Kazanan tatlıyı seçer, kaybeden ısmarlar.'],
+ ['💌','Aşk notu','Kaybeden, kazanana en sevdiği ortak anılarını yazar.'],
+ ['🍳','Pazar kahvaltısı','Kaybeden bir sonraki pazar kahvaltısını hazırlar.'],
+ ['🎶','Bizim şarkılar','Kaybeden, kazanan için beş şarkılık bir liste hazırlar.']
+]
+const dayMs=86400000
+function monday(time){
+ const date=new Date(time).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})
+ const d=Date.parse(date)
+ return d-((new Date(d).getUTCDay()+6)%7)*dayMs
+}
+const weekDate=n=>new Date(n).toLocaleDateString('tr-TR',{timeZone:'UTC',day:'numeric',month:'short'})
+function weeklyStats(now=Date.now()+offset){
+ const current=monday(now),byDate=new Map()
+ const create=start=>({start,total:0,done:0,picks:0,sum:[0,0],winner:null,prize:prizes[Math.abs((start-Date.UTC(2026,11,14))/(7*dayMs))%prizes.length]})
+ byDate.set(current,create(current))
+ for(const m of games){
+  if((!m.kickoff&&!m.day)||m.state==='postponed')continue
+  const start=monday(m.kickoff||m.day)
+  if(!Number.isFinite(start)||start>current)continue
+  const item=byDate.get(start)||create(start)
+  byDate.set(start,item)
+  item.total++
+  if(valid(m))item.done++
+  people.forEach((u,i)=>{
+   const pick=bet(m,u)
+   if(pick)item.picks++
+   item.sum[i]+=points(m,pick)
+  })
+ }
+ for(const item of byDate.values()){
+  const [a,b]=item.sum
+  if(item.start<current&&item.picks&&item.done===item.total&&a+b>0)item.winner=a===b?'shared':a>b?0:1
+ }
+ return {today:byDate.get(current),history:[...byDate.values()].filter(w=>w.start<current&&w.picks).sort((a,b)=>b.start-a.start)}
+}
+function badges(u,i,history){
+ const hits=games.filter(m=>points(m,bet(m,u))>0)
+ const exact=hits.filter(m=>points(m,bet(m,u))===rate(m).exact)
+ return [
+  ['⚽','İlk gol','Bir doğru tahmin',hits.length,1],
+  ['🦁','Gerçek Aslan','5 doğru Galatasaray tahmini',hits.filter(bizim).length,5],
+  ['🎯','Keskin nişancı','5 tam skor',exact.length,5],
+  ['🌍','Avrupa fatihi','3 doğru Avrupa tahmini',hits.filter(m=>leagues.slice(1).includes(m.league)).length,3],
+  ['🔥','Derbi ustası','2 doğru derbi tahmini',hits.filter(m=>m.league===leagues[0]&&rate(m)===rates[2]).length,2],
+  ['👑','Haftanın yıldızı','Bir haftayı tek başına önde bitir',history.filter(w=>w.winner===i).length,1],
+  ['💞','Aynı kalp','İkiniz de aynı maçta tam skoru bilin',exact.filter(m=>points(m,bet(m,people[1-i]))===rate(m).exact).length,1],
+  ['🏆','Üç kupa','3 hafta kazan',history.filter(w=>w.winner===i).length,3]
+ ]
+}
+const prizeRange=w=>weekDate(w.start)+' – '+weekDate(w.start+6*dayMs)
+const tally=w=>'<div class="race">'+people.map((u,i)=>'<span><b>'+fmt(w.sum[i])+' puan</b>'+esc(u.name)+'</span>').join('')+'</div>'
+function weeklyPanel(){
+ const {today:w,history}=weeklyStats()
+ const [icon,title,description]=w.prize
+ const mine=badges(people.find(u=>u.id===me),people.findIndex(u=>u.id===me),history)
+ return '<div class="weekly"><div class="row"><small>HAFTANIN ÖDÜLÜ · '+prizeRange(w)+'</small><button id="trophies">Rozetlerim '+mine.filter(b=>b[3]>=b[4]).length+'/'+mine.length+' · Geçmiş</button></div><h2>'+icon+' '+title+'</h2><p>'+description+'</p>'+tally(w)+'<p>'+(w.total?w.done+' / '+w.total+' maç sonuçlandı · Haftalık puanlar':'Bu hafta henüz programlanmış maç yok.')+'</p></div>'
+}
+function showTrophies(){
+ const {history}=weeklyStats()
+ const mine=people.findIndex(u=>u.id===me)
+ const body='<p class="muted">Pazartesi–pazar, Türkiye saati. Ödül, hafta bitip o haftanın maçları sonuçlandığında kesinleşir. Eşit puanda ödül ortak. İki taraf da 0 puandaysa ödül yok.</p>'+
+ [mine,1-mine].map(i=>{
+  const list=badges(people[i],i,history)
+  return '<details '+(i===mine?'open':'')+'><summary><b>'+esc(people[i].name)+' · '+list.filter(b=>b[3]>=b[4]).length+'/'+list.length+' rozet</b></summary><div class="medals">'+list.map(([icon,title,desc,v,n])=>'<div class="'+(v>=n?'won':'')+'"><i>'+icon+'</i><b>'+title+'</b><p>'+desc+'</p><progress value="'+Math.min(v,n)+'" max="'+n+'"></progress><small>'+(v>=n?'Kazanıldı ✓':v+' / '+n)+'</small></div>').join('')+'</div></details>'
+ }).join('')+'<h3>Ödül geçmişi</h3>'+(history.map(w=>{
+  const status=w.done<w.total?'Sonuç bekleniyor':w.winner===null?'Ödül yok':w.winner==='shared'?'Ortak ödül':esc(people[w.winner].name)+' kazandı'
+  return '<div class="prizeHistory"><small>'+prizeRange(w)+'</small><p><b>'+status+'</b> · '+w.prize[0]+' '+w.prize[1]+'</p>'+tally(w)+(w.winner!==null?'<p>'+ (w.winner==='shared'?'Bu ödülü birlikte paylaşın.':w.prize[2])+'</p>':'')+'</div>'
+ }).join('')||'<p>İlk tahminli haftanız bittiğinde burada görünecek.</p>')
+ modal('Kupa dolabı',body,'Kapat',async()=>{})
+ $('box').scrollTop=0
 }
 function render(){
  if(!me)return
@@ -194,6 +293,8 @@ function render(){
  const order=m=>m.kickoff||m.day?Date.parse(m.kickoff||m.day):(past?0:1e15)+(m.week||0)
  const list=visible.filter(m=>!week||week===m.week).sort((a,b)=>(past?-1:1)*(order(a)-order(b)))
  $('app').innerHTML='<div class="hero"><div class="label">GALATASARAY • TRİBÜN 1905</div><div class="score">'+scores.join('<span class="heart" aria-label="Aynı takım, iki tahmin">♥</span>')+'</div><footer>'+rules+'</footer></div><div class="row" id="switch"><span id="status">'+(demo?'Yerel fikstür · Bu cihazda kayıtlı':live?'● Ortak defter bağlı':'Ortak defter · Periyodik yenileme')+'</span>'+'<button id="swap">Çıkış yap</button>'+'</div><section><div class="row"><h1>'+(past?'Maç arşivi':'Maç takvimi')+'</h1><button id="past">'+(past?'Takvime dön':'Biten maçlar')+'</button></div><nav>'+['Tümü','Süper Lig','Avrupa','Galatasaray'].map((n,i)=>'<button data-filter="'+i+'" class="'+(filter===i?'on':'')+'">'+n+'</button>').join('')+'</nav>'+picker+'<p class="muted">2026/27 · '+list.length+' maç'+(past?'':' · '+list.filter(openMatch).length+' tahmine açık')+'</p>'+(list.map(card).join('')||'<p class="hint">Bu bölümde henüz maç yok.</p>')+'</section><p class="muted">Saatler Türkiye saatidir. Tahminler maç saatinde kilitlenir. Tahmin yoksa 0 puan. Puanlar normal süre sonucuna göre hesaplanır.</p>'
+ $('switch').insertAdjacentHTML('afterend',weeklyPanel())
+ $('trophies').onclick=showTrophies
 }
 function modal(title,body,submit,action){
  editing=null
@@ -205,9 +306,20 @@ function modal(title,body,submit,action){
 function predict(m){
  if(!me||!m||!openMatch(m))return render()
  const p=bets.find(x=>x.game===m.id&&x.player===me)
- modal(esc(people.find(u=>u.id===me).name)+', skor ne olur?',reward(m)+'<div class="row">'+['a','b'].map((k,i)=>'<label>'+esc(i?m.away:m.home)+'<input required type="number" min="0" max="99" name="'+k+'" value="'+(p?.[k]??'')+'"></label>').join('')+'</div><p id="outcome"></p>','Tahmini kaydet',async f=>{
+ const exact=p?.a!=null&&p?.b!=null
+ const mode='<div class="options"><label><input type="radio" name="mode" value="result" '+(!exact?'checked':'')+'>Maç sonucu</label><label><input type="radio" name="mode" value="score" '+(exact?'checked':'')+'>Skor</label></div>'
+ const choices='<fieldset id="choices" aria-label="Maç sonucu">'+[[1,m.home+' kazanır'],[0,'Beraberlik'],[-1,m.away+' kazanır']].map(([v,label])=>'<label><input type="radio" required name="outcome" value="'+v+'" '+(p?.outcome===v?'checked':'')+'>'+esc(label)+'</label>').join('')+'</fieldset>'
+ const scores='<fieldset id="scores" class="row" aria-label="Skor">'+['a','b'].map((k,i)=>'<label>'+esc(i?m.away:m.home)+'<input required type="number" inputmode="numeric" min="0" max="99" name="'+k+'" value="'+(p?.[k]??'')+'"></label>').join('')+'</fieldset>'
+ modal('Tahminin ne?',reward(m)+mode+choices+scores+'<p id="outcome" class="muted" aria-live="polite"></p>','Tahmini kaydet',async f=>{
  if(!me||!games.some(g=>g.id===m.id&&openMatch(g)))throw Error('Tahmin süresi doldu.')
- const row={game:m.id,player:me,a:+f.a,b:+f.b}
+ const row={game:m.id,player:me,a:null,b:null,outcome:null}
+ if(f.mode==='result'){
+  if(!['-1','0','1'].includes(f.outcome))throw Error('Bir maç sonucu seç.')
+  row.outcome=Number(f.outcome)
+ }else{
+  if(![f.a,f.b].every(v=>v!==''&&Number.isInteger(+v)&&+v>=0&&+v<=99))throw Error('İki takımın da gol sayısını gir.')
+  row.a=+f.a;row.b=+f.b
+ }
  if(demo){if(p)Object.assign(p,row);else bets.push(row);persist();render()}
  else{
  const result=await db.from('bets').upsert(row)
@@ -216,9 +328,17 @@ function predict(m){
  }
  })
  editing=m.id
- const [a,b]=$('form').querySelectorAll('input')
- a.oninput=b.oninput=()=>$('outcome').textContent=!a.value||!b.value?'':+a.value===+b.value?'Beraberlik':(+a.value>+b.value?m.home:m.away)+' kazanır'
- a.oninput()
+ const [a,b]=$('scores').querySelectorAll('input')
+ const updateMode=()=>{
+  const score=$('form').elements.mode.value==='score'
+  $('scores').disabled=$('scores').hidden=!score
+  $('choices').disabled=$('choices').hidden=score
+  $('outcome').textContent=!score?'Doğru sonuç için '+fmt(rate(m).result)+' puan. Skor girmen gerekmiyor.':
+   !a.value||!b.value?'İki takımın da gol sayısını gir.':+a.value===+b.value?'Beraberlik':(+a.value>+b.value?m.home:m.away)+' kazanır'
+ }
+ for(const input of $('form').querySelectorAll('[name=mode]'))input.onchange=updateMode
+ a.oninput=b.oninput=updateMode
+ updateMode()
 }
 $('app').onchange=e=>{if(e.target.id==='week'){week=Number(e.target.value);render()}}
 $('app').onclick=e=>{const t=e.target;if(t.id==='swap')return logout();if(t.id==='past')past=!past;else if(t.dataset.filter){filter=+t.dataset.filter;week=0}else if(t.dataset.game)return predict(games.find(m=>m.id===t.dataset.game));else return;render()}
