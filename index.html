@@ -385,7 +385,7 @@ async function getDevice(){
  return reg?.scope===new URL('./',location.href).href?reg.pushManager.getSubscription():null
 }
 $('alerts').onclick=async()=>{
- const guide='<p>Diğer oyuncu bir maça ilk tahminini girdiğinde haber alırsın. Bildirimde oyuncu ve maç adı görünür. Tahminin içeriği gizli kalır. Düzenlemelerde tekrar bildirim gelmez.</p><p>Ayrıca tahmin yapmadığın maçlardan bir saat önce hatırlatma, maç bitince skor ve hafta tamamlanınca ödül haberi alırsın.</p><p class="muted">iPhone veya iPad kullanıyorsan Safari’de Paylaş → Ana Ekrana Ekle ile yükle. Ardından ana ekrandan açıp giriş yap.</p>'
+ const guide='<p>Pazartesi 00.00’da yeni haftanın maçları açıldığında kaç maça tahmin yapabileceğini bildiririz. Saatler Türkiye saatidir.</p><p>Diğer oyuncu bir maça ilk tahminini girdiğinde haber alırsın. Bildirimde oyuncu ve maç adı görünür. Tahminin içeriği gizli kalır. Düzenlemelerde tekrar bildirim gelmez.</p><p>Ayrıca tahmin yapmadığın maçlardan bir saat önce hatırlatma, maç bitince skor ve hafta tamamlanınca ödül haberi alırsın.</p><p class="muted">iPhone veya iPad kullanıyorsan Safari’de Paylaş → Ana Ekrana Ekle ile yükle. Ardından ana ekrandan açıp giriş yap.</p>'
  modal('Bildirimler',guide+'<div id="pushControls" class="row"></div><p id="pushInfo" role="status"></p>','Kapat',async()=>{})
  const info=$('pushInfo'),controls=$('pushControls')
  if(!canPush()){info.textContent='Bu tarayıcıda bildirim desteği yok. Ana ekran uygulamasını veya güncel bir tarayıcıyı dene.';return}
