@@ -1,0 +1,8 @@
+{
+ "id":"./","name":"İkilik • İki Kişilik Tribün","short_name":"İkilik","lang":"tr",
+ "start_url":"./","scope":"./","display":"standalone","theme_color":"#810e22","background_color":"#f7f3ea",
+ "icons":[
+  {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"./icon-512.png","sizes":"512x512","type":"image/png"}
+ ]
+}

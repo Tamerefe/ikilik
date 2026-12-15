@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>İkilik • Sarı Kırmızı Tribün</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#810e22">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f7f3ea;color:#341a1c;font:15px system-ui,sans-serif;max-width:960px;padding:0 22px 60px}button,input,select{font:inherit;color:inherit;padding:10px 14px;border:1px solid #ded8d4;background:#fffdf9;border-radius:12px;max-width:100%}button{cursor:pointer;font-weight:650}button:hover{border-color:#ac152d}button:disabled{opacity:.6}header,.row,nav,.score,.clubs,.pick{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:23px 0}strong,h1,h2{letter-spacing:-1px;margin:0}strong{font:bold italic 34px Georgia}strong i{color:#b0122a}small,.label{font-size:12px;font-weight:650;color:#716879}.hero{background:#810e22;color:white;border-radius:26px;position:relative;overflow:hidden;padding:24px;text-align:center}.hero:before{content:"";position:absolute;inset:11px;border:1px solid #ffffff26;border-radius:18px;background:linear-gradient(90deg,transparent 49.9%,#ffffff24 50%,transparent 50.1%);pointer-events:none}.score{position:relative;justify-content:center;margin:16px auto}.score div{width:36%;overflow-wrap:anywhere}.score b{display:block;font:bold 60px Georgia}.leftSeat{color:#ffda66}.rightSeat{color:#ffda66}.label{letter-spacing:2.5px;color:#f7e5d9}.heart{width:76px;height:76px;border:1px solid #ffffff38;border-radius:50%;display:grid;place-items:center;background:#810e22;color:#ffda66;font-size:33px}.hero footer{font-size:13px;color:#ffebce}nav{justify-content:start;flex-wrap:wrap;margin:18px 0}nav button{border-radius:30px;font-size:14px}button.on,.primary{background:#900f26;color:white;border-color:transparent}.primary{padding:12px 18px}.action{background:#ffcd45;border:0}.row{flex-wrap:wrap}section{margin-top:30px}article{margin:12px 0;background:#fffefa;border:1px solid #e6dfd6;border-radius:20px;overflow:hidden}article>.row{padding:14px 20px 0}.clubs{padding:20px 10px;text-align:center;font-size:18px;font-weight:750}.clubs>div{width:42%;overflow-wrap:anywhere}.clubs>span{white-space:nowrap}.shirt{display:block;margin:0 auto 6px}.pick{padding:12px 20px;border-top:1px dashed #d6cec6;background:#fffcf6;flex-wrap:wrap;font-size:14px}.pick span{overflow-wrap:anywhere}.pick b{margin-left:6px}.pick button{margin-left:auto}dialog{width:min(420px,94%);border:none;border-radius:22px;padding:25px;background:#fffcf6;color:inherit}dialog::backdrop{background:#21142bb0}label{display:block;font-weight:600;margin:16px 0}input,select{display:block;width:100%;margin:5px 0}form .row label{flex:1;min-width:100px;overflow-wrap:anywhere}#note{color:#9b2153}#status{font-size:13px}p{line-height:1.6}.hint{padding:22px;background:white;border-radius:16px}.muted{font-size:13px;color:#736579}#switch{margin-top:12px}#switch button{font-size:13px}
 @media(max-width:580px){body{padding:0 12px 40px}.hero{padding:22px 13px}.score b{font-size:46px}.clubs{font-size:15px}.pick{padding:12px;gap:12px}.pick button{width:100%}button,nav button{padding:10px;font-size:13px}nav{gap:5px}.heart{width:55px;height:55px}h1{font-size:22px}.score{gap:2px}header{padding:15px 0}}
@@ -50,7 +53,7 @@ nav button:last-child:not(.on){background:#fff0bd;border-color:#f3c04c;color:#8e
 .prizeHistory{padding:12px 0;border-top:1px dashed #d9c6ac;font-size:14px;overflow-wrap:anywhere}
 .prizeHistory p{margin:3px 0}
 </style>
-<header><strong>ikilik<i>♥</i></strong><button hidden id="settings">Bizim köşe</button></header>
+<header><strong>ikilik<i>♥</i></strong><div class="row"><button type="button" hidden id="alerts" aria-label="Bildirimler">🔔 Bildirimler</button><button hidden id="settings">Bizim köşe</button></div></header>
 <div id="notice" role="status"></div><main id="app"></main>
 <dialog id="box"><form id="form"></form><p id="note" role="alert"></p></dialog>
 <script src="fixtures.js"></script>
@@ -285,6 +288,7 @@ function render(){
  const next=Math.min(...games.filter(openMatch).map(m=>Date.parse(m.kickoff)))
  if(Number.isFinite(next))deadline=setTimeout(render,Math.max(1,Math.min(2147483647,next-Date.now()-offset)))
  $('settings').hidden=false
+ $('alerts').hidden=demo
  const scores=people.map((u,i)=>'<div class="'+(i?'rightSeat':'leftSeat')+'">'+esc(u.name)+(me===u.id?' <small class="you">Sen</small>':'')+'<b>'+fmt(games.reduce((n,m)=>n+points(m,bet(m,u)),0))+'</b>puan</div>')
  const visible=games.filter(m=>valid(m)===past&&(filter===3?bizim(m):!filter||(filter===1)===(m.league===leagues[0])))
  const rounds=[...new Set(visible.map(m=>m.week).filter(Boolean))].sort((a,b)=>a-b)
@@ -351,7 +355,57 @@ $('settings').onclick=()=>{
  else{check(await db.from('players').update({name:f[me].trim()}).eq('id',me));await refresh()}
  })
 }
+const canPush=()=>window.isSecureContext&&'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window
+const pushRpc=async(op,subscription)=>check(await db.rpc('ikilik_device',{op,sub:subscription?.toJSON()||null}))
+async function removeDevice(sub){
+ if(!sub)return
+ try{await pushRpc('off',sub)}finally{await sub.unsubscribe()}
+}
+async function getDevice(){
+ const reg=await navigator.serviceWorker.getRegistration('./')
+ return reg?.scope===new URL('./',location.href).href?reg.pushManager.getSubscription():null
+}
+$('alerts').onclick=async()=>{
+ const guide='<p>Bu cihazda tahmin yapmadığın maçlardan bir saat önce hatırlatma, maç bitince skor ve hafta tamamlanınca ödül haberi alırsın.</p><p class="muted">iPhone veya iPad kullanıyorsan Safari’de Paylaş → Ana Ekrana Ekle ile yükle. Ardından ana ekrandan açıp giriş yap.</p>'
+ modal('Bildirimler',guide+'<div id="pushControls" class="row"></div><p id="pushInfo" role="status"></p>','Kapat',async()=>{})
+ const info=$('pushInfo'),controls=$('pushControls')
+ if(!canPush()){info.textContent='Bu tarayıcıda bildirim desteği yok. Ana ekran uygulamasını veya güncel bir tarayıcıyı dene.';return}
+ info.textContent='Cihaz kontrol ediliyor…'
+ try{
+  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'})
+  await navigator.serviceWorker.ready
+  let sub=await reg.pushManager.getSubscription()
+  let {key,enabled}=await pushRpc('status',sub)
+  if(!key)throw Error()
+  const draw=()=>{
+   controls.innerHTML=enabled?'<button type="button" data-op="test">Deneme gönder</button><button type="button" data-op="off">Kapat</button>':'<button type="button" class="action" data-op="on">Bildirimleri aç</button>'
+  }
+  draw()
+  info.textContent=enabled?'Bu telefonda bildirimler açık.':Notification.permission==='denied'?'Bildirimler engellendi. Tarayıcı veya telefon ayarlarından izin ver.':'Bu cihazda bildirimler kapalı.'
+  controls.onclick=async e=>{
+   const op=e.target.dataset.op
+   if(!op)return
+   for(const b of controls.children)b.disabled=true
+   try{
+    if(op==='off'){
+     await removeDevice(sub);sub=null;enabled=false;info.textContent='Bu cihazda bildirimler kapatıldı.'
+    }else{
+     if(op==='on'){
+      if(await Notification.requestPermission()!=='granted'){info.textContent='İzin verilmedi. Bildirimleri tarayıcı ayarlarından açabilirsin.';return}
+      if(sub&&!enabled){await sub.unsubscribe();sub=null}
+      const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0))
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes})
+     }
+     await pushRpc(op,sub);enabled=true
+     info.textContent='Bildirimler açık. Deneme bildirimi yaklaşık bir dakika içinde gelir. Dakikada bir kez deneyebilirsin.'
+    }
+   }catch{info.textContent='İşlem tamamlanamadı. Bildirim izinlerini ve bağlantını kontrol edip tekrar dene.'}
+   finally{draw()}
+  }
+ }catch{info.textContent='Bildirim servisine bağlanılamadı. Sayfayı yenileyip tekrar dene.'}
+}
 async function logout(){
+ if(!demo&&canPush())try{await removeDevice(await getDevice())}catch{ /* Oturum kapatma her zaman kullanılabilir. */ }
  if(!demo){const {error}=await db.auth.signOut({scope:'local'});if(error)return fail(error)}
  location.reload()
 }
