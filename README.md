@@ -10,7 +10,7 @@
 
 İkilik, iki telefondan oynadığımız bir futbol tahmin oyunu. Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor’un Süper Lig ve Avrupa maçlarını takip ediyoruz.
 
-1. **Pazartesi 00.00’da** o haftanın maçları açılır. Gelecek maçların kartlarında tahminlerin açılacağı tarih görünür. Tüm saatler Türkiye saatidir.
+1. **Pazartesi 00.00’da** Süper Lig’de o hafta başlayacak turun saati belli olan tüm maçları birlikte açılır. Sonraki pazartesiye sarkan maçlar da aynı turun puanına ve ödülüne dahildir. Avrupa maçları kendi takvim haftalarında açılır. Tüm saatler Türkiye saatidir.
 2. **Tahmin yap** düğmesine dokun. Ev sahibi galibiyeti, beraberlik veya deplasman galibiyeti seç. İstersen tam skor gir.
 3. **Maç başlayana kadar** tahminini değiştirebilirsin. Maç saati henüz belli değilse tahmin kapalı kalır.
 4. **Hafta bitip maçlar sonuçlanınca** en yüksek puanı alan haftanın ödülünü kazanır. Eşitlikte ödül ortak. İki oyuncu da sıfır puandaysa ödül yok.
