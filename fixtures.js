@@ -1,5 +1,9 @@
 // fixtures.json üzerinden üretilir.
 const seasonGames=[
+{"id":"tff-376879","league":"Türkiye Kupası","stage":"5. eleme turu","home":"Fenerbahçe","away":"Erzincan Futbol Yatırımları","kickoff":"2026-12-22T20:30:00+03:00","a":null,"b":null,"state":"scheduled"},
+{"id":"tff-376884","league":"Türkiye Kupası","stage":"5. eleme turu","home":"Galatasaray","away":"Muşspor","kickoff":"2026-12-23T20:30:00+03:00","a":null,"b":null,"state":"scheduled"},
+{"id":"tff-376889","league":"Türkiye Kupası","stage":"5. eleme turu","home":"Trabzonspor","away":"Sebatspor","kickoff":"2026-12-24T19:00:00+03:00","a":null,"b":null,"state":"scheduled"},
+{"id":"tff-376890","league":"Türkiye Kupası","stage":"5. eleme turu","home":"Beşiktaş","away":"Eskişehirspor","kickoff":"2026-12-24T20:30:00+03:00","a":null,"b":null,"state":"scheduled"},
 {"id":"tff-317790","league":"Süper Lig","week":1,"home":"Galatasaray","away":"Çorum FK","kickoff":null,"a":2,"b":2,"state":"finished"},
 {"id":"tff-317789","league":"Süper Lig","week":1,"home":"Konyaspor","away":"Çaykur Rizespor","kickoff":null,"a":0,"b":1,"state":"finished"},
 {"id":"tff-317784","league":"Süper Lig","week":1,"home":"Gaziantep FK","away":"Alanyaspor","kickoff":null,"a":1,"b":1,"state":"finished"},

@@ -8,7 +8,7 @@
 
 ## Bir haftalık rekabet
 
-İkilik, iki telefondan oynadığımız bir futbol tahmin oyunu. Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor’un Süper Lig ve Avrupa maçlarını takip ediyoruz.
+İkilik, iki telefondan oynadığımız bir futbol tahmin oyunu. Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor’un Süper Lig, [Türkiye Kupası](https://www.tff.org/default.aspx?pageID=598) ve Avrupa maçlarını takip ediyoruz.
 
 1. **Pazartesi 00.00’da** Süper Lig’de o hafta başlayacak turun saati belli olan tüm maçları birlikte açılır. Sonraki pazartesiye sarkan maçlar da aynı turun puanına ve ödülüne dahildir. Avrupa maçları kendi takvim haftalarında açılır. Tüm saatler Türkiye saatidir.
 2. **Tahmin yap** düğmesine dokun. Ev sahibi galibiyeti, beraberlik veya deplasman galibiyeti seç. İstersen tam skor gir.
@@ -23,6 +23,8 @@
 | Galatasaray · Derbi veya Avrupa | 2 | 4 |
 | Diğer üç takım · Süper Lig | 0,5 | 1,5 |
 | Diğer üç takım · Derbi veya Avrupa | 1 | 2 |
+
+Türkiye Kupası maçları takvim haftasına göre açılır ve normal süre üzerinden lig puanlarıyla değerlendirilir.
 
 Dört büyüklerin kendi aralarındaki lig maçları derbi sayılır. Galatasaray deplasmanda da olsa Galatasaray satırı geçerlidir.
 
