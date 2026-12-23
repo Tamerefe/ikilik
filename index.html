@@ -240,7 +240,42 @@ const prizes=[
  ['🍳','Pazar kahvaltısı','Kaybeden bir sonraki pazar kahvaltısını hazırlar.'],
  ['🎶','Bizim şarkılar','Kaybeden, kazanan için beş şarkılık bir liste hazırlar.']
 ]
+const islandPrizes=[
+ ["🌅","Yılın son gün batımı","Kazanan sahili seçer. Diğeri termosu doldurur ve yılın en güzel üç anısını anlatır."],
+ ["🧀","Hellim tost düellosu","İkiniz de farklı bir hellim tostu yapın. Kazanan, menüye girecek tostu seçip adını koysun."],
+ ["🧣","Sarı kırmızı tribün","Kazanan maç gecesinin tezahüratını seçer. Diğeri ikiniz için atkılarla bir tribün köşesi kurar."],
+ ["🏘️","Lefkoşa’da renk avı","Kazanan bir renk seçer. Diğeri Surlariçi’nde o renkte üç kapı bulup kazananın fotoğraflarını çeker."],
+ ["🍊","Narenciye barı","Kazanan portakal, mandalina veya limon seçer. Diğeri seçilen meyveyle iki kişilik bir içecek hazırlayıp ona bir isim verir."],
+ ["🎲","Tavla rövanşı","Kaybeden çayı koyup tavlayı kurar. Kazanan oyuna bir kez zarını yeniden atma hakkıyla başlar."],
+ ["💌","Kıbrıs’tan sana","Kaybeden, birlikte gittiğiniz bir yerin resmini çizip arkasına kazanan için bir kartpostal yazar."],
+ ["⚓","Girne’de kaptan sensin","Girne Limanı’nda yürüyüşün rotasını kazanan belirler. Diğeri günün hatırası için bir tekneye hayalî bir isim bulur."],
+ ["🎧","Ada radyosu","Kaybeden, kazananın sevdiği iki şarkının arasına size özel bir maç yorumu kaydedip mini radyo programı hazırlar."],
+ ["🥙","Şeftali kebabı molası","Kazanan favori dürümcüsünü seçer. Kaybeden iki kişilik şeftali kebabı ısmarlar."],
+ ["📷","Mağusa’da albüm kapağı","Kaybeden, kazananı Mağusa surlarının önünde bir albüm kapağı için fotoğraflar. Albümün adını kazanan koyar."],
+ ["🌿","Kıbrıs mutfağında ilk deneme","Kazanan bir Kıbrıs tarifi seçer. Diğeri malzemeleri hazırlar ve bulaşıkları üstlenir."],
+ ["🗺️","Üç zarflı ada turu","Kaybeden yakınlarda üç ücretsiz gezi fikri yazıp ayrı zarflara koyar. Kazanan birini açar ve birlikte yola çıkarsınız."],
+ ["🪁","Sahilde uçurtma","Kaybeden uçurtmayı hazırlar. Sahilde ipi ilk kimin tutacağına ve uçurtmanın adına kazanan karar verir."],
+ ["🍮","Fırın kadayıfı mı, nor böreği mi?","Kazanan iki tatlıdan birini seçer. Kaybeden tatlıyı alıp iki kişilik bir sofra kurar."],
+ ["🦁","Aslanın basın toplantısı","Kaybeden spor muhabiri olur. Kazananın haftayı nasıl kazandığını üç eğlenceli soruyla röportaja dönüştürür."],
+ ["🥪","Çam altında piknik","Kazanan gölgeli bir yer seçer. Kaybeden sandviçleri, meyveleri ve piknik örtüsünü hazırlar."],
+ ["🖼️","Bellapais eskizleri","Bellapais’te kazanan bir manzara seçer. Diğeri onu beş dakikada çizip imzalı bir hatıra olarak verir."],
+ ["🌊","Dalgalar ve dilekler","Kaybeden sahile iki kâğıt getirir. Birlikte yaz için üç dilek yazın. İlk gerçekleştireceğiniz dileği kazanan seçer."],
+ ["🧩","Ada bilgi yarışması","Kaybeden Kıbrıs’ta birlikte gezdiğiniz yerlerle ilgili beş soru hazırlar. Kazanan iki soruda fotoğraflı ipucu kullanabilir."],
+ ["🚶","Salamis’te hikâye oyunu","Salamis çevresinde yürürken kazanan bir karakter seçer. Kaybeden o karakterin adada geçen komik bir gününü anlatır."],
+ ["🍦","Dondurma ruleti","Kazanan iki aroma seçer. Kaybeden dondurmaları ısmarlar ve gözleri kapalı tadıp aromaları bulmaya çalışır."],
+ ["🏖️","Kumdan stadyum","Kaybeden kumsalda minik bir stadyum yapar. Kazanan stadın adını seçip ilk golü atar."],
+ ["🌙","Ay ışığında yürüyüş","Kazanan akşam yürüyüşü için bir sahil seçer. Kaybeden telefonları bir kenara bırakıp ilk buluşmanızdan hatırladığı ayrıntıları anlatır."],
+ ["🍉","Karpuz ve hellim","Kaybeden soğuk karpuz ve hellim tabağı hazırlar. Kazanan yazın ilk açık hava sofrasının müziğini seçer."],
+ ["🎬","Bir dakikada bizim Kıbrıs","Kaybeden adada çektiğiniz görüntülerden bir dakikalık bir anı videosu hazırlar. İlk gösterim kazanana özel."],
+ ["✨","Yıldızların altında","Kaybeden bir örtü ve soğuk içecek getirir. Kazanan birlikte bulduğunuz bir yıldız grubuna isim verir."],
+ ["🏆","İkilik ödül töreni","Kaybeden evde bir kupa tasarlar ve kazananı sezonun en unutulmaz tahminleriyle sahneye çağırır."]
+]
 const dayMs=86400000
+function weeklyPrize(start){
+ const week=(start-Date.UTC(2026,11,28))/(7*dayMs)
+ if(week<0)return prizes[Math.abs((start-Date.UTC(2026,11,14))/(7*dayMs))%prizes.length]
+ return islandPrizes[week%islandPrizes.length]
+}
 function monday(time){
  const date=new Date(time).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})
  const d=Date.parse(date)
@@ -249,7 +284,7 @@ function monday(time){
 const weekDate=n=>new Date(n).toLocaleDateString('tr-TR',{timeZone:'UTC',day:'numeric',month:'short'})
 function weeklyStats(now=Date.now()+offset){
  const current=monday(now),byDate=new Map()
- const create=start=>({start,total:0,done:0,picks:0,sum:[0,0],winner:null,prize:prizes[Math.abs((start-Date.UTC(2026,11,14))/(7*dayMs))%prizes.length]})
+ const create=start=>({start,total:0,done:0,picks:0,sum:[0,0],winner:null,prize:weeklyPrize(start)})
  byDate.set(current,create(current))
  for(const m of games){
   if((!m.kickoff&&!m.day)||m.state==='postponed'||m.state==='pending')continue
@@ -304,7 +339,7 @@ function showTrophies(){
   return '<details '+(i===mine?'open':'')+'><summary><b>'+esc(people[i].name)+' · '+list.filter(b=>b[3]>=b[4]).length+'/'+list.length+' rozet</b></summary><div class="medals">'+list.map(([icon,title,desc,v,n])=>'<div class="'+(v>=n?'won':'')+'"><i>'+icon+'</i><b>'+title+'</b><p>'+desc+'</p><progress value="'+Math.min(v,n)+'" max="'+n+'"></progress><small>'+(v>=n?'Kazanıldı ✓':v+' / '+n)+'</small></div>').join('')+'</div></details>'
  }).join('')+'<h3>Ödül geçmişi</h3>'+(history.map(w=>{
   const status=w.done<w.total?'Sonuç bekleniyor':w.winner===null?'Ödül yok':w.winner==='shared'?'Ortak ödül':esc(people[w.winner].name)+' kazandı'
-  return '<div class="prizeHistory"><small>'+prizeRange(w)+'</small><p><b>'+status+'</b> · '+w.prize[0]+' '+w.prize[1]+'</p>'+tally(w)+(w.winner!==null?'<p>'+ (w.winner==='shared'?'Bu ödülü birlikte paylaşın.':w.prize[2])+'</p>':'')+'</div>'
+  return '<div class="prizeHistory"><small>'+prizeRange(w)+'</small><p><b>'+status+'</b> · '+w.prize[0]+' '+w.prize[1]+'</p>'+tally(w)+(w.winner!==null?'<p>'+ (w.winner==='shared'?'Ödül ortak. Rolleri aranızda paylaşın.':w.prize[2])+'</p>':'')+'</div>'
  }).join('')||'<p>İlk tahminli haftanız bittiğinde burada görünecek.</p>')
  modal('Kupa dolabı',body,'Kapat',async()=>{})
  $('box').scrollTop=0
