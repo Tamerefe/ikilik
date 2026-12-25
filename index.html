@@ -233,48 +233,64 @@ function checkDeadline(){
  }
 }
 const prizes=[
- ['☕','Kahve randevusu','Kaybeden, kazanana en sevdiği kahveyi ısmarlar.'],
- ['🍿','Film gecesi','Filmi kazanan seçer, atıştırmalıkları diğeri hazırlar.'],
- ['🍰','Tatlı molası','Kazanan tatlıyı seçer, kaybeden ısmarlar.'],
- ['💌','Aşk notu','Kaybeden, kazanana en sevdiği ortak anılarını yazar.'],
- ['🍳','Pazar kahvaltısı','Kaybeden bir sonraki pazar kahvaltısını hazırlar.'],
- ['🎶','Bizim şarkılar','Kaybeden, kazanan için beş şarkılık bir liste hazırlar.']
-]
-const islandPrizes=[
- ["🌅","Yılın son gün batımı","Kazanan sahili seçer. Diğeri termosu doldurur ve yılın en güzel üç anısını anlatır."],
- ["🧀","Hellim tost düellosu","İkiniz de farklı bir hellim tostu yapın. Kazanan, menüye girecek tostu seçip adını koysun."],
- ["🧣","Sarı kırmızı tribün","Kazanan maç gecesinin tezahüratını seçer. Diğeri ikiniz için atkılarla bir tribün köşesi kurar."],
- ["🏘️","Lefkoşa’da renk avı","Kazanan bir renk seçer. Diğeri Surlariçi’nde o renkte üç kapı bulup kazananın fotoğraflarını çeker."],
- ["🍊","Narenciye barı","Kazanan portakal, mandalina veya limon seçer. Diğeri seçilen meyveyle iki kişilik bir içecek hazırlayıp ona bir isim verir."],
- ["🎲","Tavla rövanşı","Kaybeden çayı koyup tavlayı kurar. Kazanan oyuna bir kez zarını yeniden atma hakkıyla başlar."],
- ["💌","Kıbrıs’tan sana","Kaybeden, birlikte gittiğiniz bir yerin resmini çizip arkasına kazanan için bir kartpostal yazar."],
- ["⚓","Girne’de kaptan sensin","Girne Limanı’nda yürüyüşün rotasını kazanan belirler. Diğeri günün hatırası için bir tekneye hayalî bir isim bulur."],
- ["🎧","Ada radyosu","Kaybeden, kazananın sevdiği iki şarkının arasına size özel bir maç yorumu kaydedip mini radyo programı hazırlar."],
- ["🥙","Şeftali kebabı molası","Kazanan favori dürümcüsünü seçer. Kaybeden iki kişilik şeftali kebabı ısmarlar."],
- ["📷","Mağusa’da albüm kapağı","Kaybeden, kazananı Mağusa surlarının önünde bir albüm kapağı için fotoğraflar. Albümün adını kazanan koyar."],
- ["🌿","Kıbrıs mutfağında ilk deneme","Kazanan bir Kıbrıs tarifi seçer. Diğeri malzemeleri hazırlar ve bulaşıkları üstlenir."],
- ["🗺️","Üç zarflı ada turu","Kaybeden yakınlarda üç ücretsiz gezi fikri yazıp ayrı zarflara koyar. Kazanan birini açar ve birlikte yola çıkarsınız."],
- ["🪁","Sahilde uçurtma","Kaybeden uçurtmayı hazırlar. Sahilde ipi ilk kimin tutacağına ve uçurtmanın adına kazanan karar verir."],
- ["🍮","Fırın kadayıfı mı, nor böreği mi?","Kazanan iki tatlıdan birini seçer. Kaybeden tatlıyı alıp iki kişilik bir sofra kurar."],
- ["🦁","Aslanın basın toplantısı","Kaybeden spor muhabiri olur. Kazananın haftayı nasıl kazandığını üç eğlenceli soruyla röportaja dönüştürür."],
- ["🥪","Çam altında piknik","Kazanan gölgeli bir yer seçer. Kaybeden sandviçleri, meyveleri ve piknik örtüsünü hazırlar."],
- ["🖼️","Bellapais eskizleri","Bellapais’te kazanan bir manzara seçer. Diğeri onu beş dakikada çizip imzalı bir hatıra olarak verir."],
- ["🌊","Dalgalar ve dilekler","Kaybeden sahile iki kâğıt getirir. Birlikte yaz için üç dilek yazın. İlk gerçekleştireceğiniz dileği kazanan seçer."],
- ["🧩","Ada bilgi yarışması","Kaybeden Kıbrıs’ta birlikte gezdiğiniz yerlerle ilgili beş soru hazırlar. Kazanan iki soruda fotoğraflı ipucu kullanabilir."],
- ["🚶","Salamis’te hikâye oyunu","Salamis çevresinde yürürken kazanan bir karakter seçer. Kaybeden o karakterin adada geçen komik bir gününü anlatır."],
- ["🍦","Dondurma ruleti","Kazanan iki aroma seçer. Kaybeden dondurmaları ısmarlar ve gözleri kapalı tadıp aromaları bulmaya çalışır."],
- ["🏖️","Kumdan stadyum","Kaybeden kumsalda minik bir stadyum yapar. Kazanan stadın adını seçip ilk golü atar."],
- ["🌙","Ay ışığında yürüyüş","Kazanan akşam yürüyüşü için bir sahil seçer. Kaybeden telefonları bir kenara bırakıp ilk buluşmanızdan hatırladığı ayrıntıları anlatır."],
- ["🍉","Karpuz ve hellim","Kaybeden soğuk karpuz ve hellim tabağı hazırlar. Kazanan yazın ilk açık hava sofrasının müziğini seçer."],
- ["🎬","Bir dakikada bizim Kıbrıs","Kaybeden adada çektiğiniz görüntülerden bir dakikalık bir anı videosu hazırlar. İlk gösterim kazanana özel."],
- ["✨","Yıldızların altında","Kaybeden bir örtü ve soğuk içecek getirir. Kazanan birlikte bulduğunuz bir yıldız grubuna isim verir."],
- ["🏆","İkilik ödül töreni","Kaybeden evde bir kupa tasarlar ve kazananı sezonun en unutulmaz tahminleriyle sahneye çağırır."]
+ ["🐚","Ada sesleri","Kaybeden çevrenizden üç ses kaydeder. Kazanan gözlerini kapatıp nerede kaydedildiklerini tahmin eder."],
+ ["🧢","Teknik direktör","Kazanan evdeki beş eşyadan bir takım kurar. Diğeri her oyuncunun sahadaki görevini anlatır."],
+ ["📝","İsminle başlayan","Kaybeden kazananın adının harfleriyle kısa bir şiir yazar ve sesli okur."],
+ ["🛋️","En rahat köşe","Kaybeden evdeki yastıklarla kazanana bir dinlenme köşesi kurar ve yarım saat işleri üstlenir."],
+ ["🖐️","Gizli selam","Kazanan üç hareket seçer. Birlikte sadece ikinize ait bir gol sevinci hazırlarsınız."],
+ ["📚","Sayfa arası","Kaybeden evdeki bir kitaptan kazananı hatırlatan bir bölüm bulup okur ve neden seçtiğini anlatır."],
+ ["🧭","Sağa mı sola mı?","Yakınlarda yürürken ilk beş yol ayrımında yönü kazanan seçer. Eve dönüşü diğeri planlar."],
+ ["🎭","Sessiz sinema","Kaybeden birlikte yaşadığınız üç komik olayı konuşmadan canlandırır. Kazanan tahmin eder."],
+ ["💬","İlk mesajlar","Kaybeden eski sohbetinizden komik bir konuşma bulur. Birlikte rolleri değişerek okursunuz."],
+ ["🪄","On dakikalık ders","Kazanan diğerinin iyi yaptığı bir şeyi seçer. Kaybeden ona on dakikalık özel ders verir."],
+ ["🧺","Çamaşır izni","Kazanan bir kez çamaşır katlama işini diğerine devreder."],
+ ["🪞","Ayna oyunu","Kazanan bir dakika boyunca hareketleri yönetir. Diğeri gülmeden onu taklit etmeye çalışır."],
+ ["🌤️","Bulut koleksiyonu","Kazanan gökyüzünden bir bulut seçer. Diğeri bulutu bir çizgi karaktere dönüştürür."],
+ ["🎨","Telefon duvar kâğıdı","Kaybeden ortak bir fotoğrafınızı seçip kazanan için telefonda özel bir arka plan hazırlar."],
+ ["📦","Zaman kapsülü","Kaybeden sezon sonuna kadar saklanacak bir mesaj yazar. Kazanan açılacağı günü belirler."],
+ ["🧹","Masa sıfırlama","Kaybeden kazananın izniyle çalışma masasını toplar ve küçük bir not bırakır."],
+ ["🤳","Eski kareyi canlandır","Kazanan eski bir fotoğrafınızı seçer. Diğeri aynı pozu ve ifadeyi yeniden kurar."],
+ ["☕","Kahve randevusu","Kaybeden evdeki kahveyle iki fincan hazırlar. Sohbetin konusunu kazanan seçer."],
+ ["⚽","Kâğıt penaltıları","Kaybeden iki kitaptan kale kurar. Kazanan beş kâğıt top atışına bir gol önde başlar."],
+ ["🎁","Üç iyilik kuponu","Kaybeden on dakikalık üç küçük yardım önerir. Kazanan birini istediği gün kullanır."],
+ ["💌","Aşk notu","Kaybeden kazanana en sevdiği ortak anıyı yazar."],
+ ["📱","Telefonlar çekmeceye","Kazanan yarım saatlik bir sohbet konusu seçer. İkiniz de telefonları kaldırırsınız."],
+ ["🍿","Film gecesi","Filmi kazanan seçer. Diğeri evdeki atıştırmalıkları hazırlar."],
+ ["💛","Sende sevdiğim 5 şey","Kaybeden, diğerinde sevdiği beş şeyi söyler. Her biri için birlikte yaşadığınız küçük bir anı anlatır."],
+ ["🎟️","Bir akşam senin","Kazanan bu hafta bir akşamı tamamen kendi istediği gibi planlar. Diğeri hazırlığı ve sonrasında toplamayı üstlenir. Kural basit, bütçe sıfır."],
+ ["🌅","Yılın son gün batımı","Kazanan manzarayı seçer. Pencereden ya da sahilden güneşi izlerken diğeri yılın en güzel üç anısını anlatır."],
+ ["🧑‍🍳","Dolap şefi","Kazanan mutfakta olan iki malzemeyi seçer. Kaybeden bunlarla ikinize bir atıştırmalık hazırlar."],
+ ["🧣","Sarı kırmızı tribün","Kazanan tezahüratı seçer. Kaybeden evdeki sarı kırmızı eşyalarla maç köşesi kurar."],
+ ["🏘️","Sokakta renk avı","Kazanan bir renk seçer. Kaybeden mahallede o renkte üç kapı bulup kazananın fotoğraflarını çeker."],
+ ["📖","Sınav haftası desteği","Kaybeden kazananın ders notlarından beş mini soru çıkarır ve birlikte tekrar yaparsınız."],
+ ["🎲","Tavla rövanşı","Kaybeden tavlayı kurar veya telefonda ücretsiz bir oyun açar. Kazanan ilk hamleyi yapar ve bir kez geri alabilir."],
+ ["💌","Kıbrıs’tan sana","Kaybeden birlikte gittiğiniz bir yerin resmini çizer ve arkasına kazanan için bir kartpostal yazar."],
+ ["⚓","Kaptan sensin","Kazanan hayalî bir tekneye isim verir. Diğeri Kıbrıs kıyılarında üç duraklı bir macera anlatır."],
+ ["🎧","Ada radyosu","Kaybeden kazanan için sesli bir radyo programı kaydeder. Günün haberi ikinizin en komik olayı olsun."],
+ ["🫧","Bulaşık pası","Kazanan bir akşam bulaşıklardan muaf. Mutfağı diğeri toparlar."],
+ ["📷","Albüm kapağı","Kazanan bir poz seçer. Diğeri evde ya da sokakta albüm kapağı fotoğrafını çeker ve albüme isim verir."],
+ ["📝","Kıbrıs sözlüğümüz","Kaybeden adada öğrendiğiniz beş sözü seçer ve ikinizin konuşmalarından komik örneklerle mini bir sözlük hazırlar."],
+ ["🗺️","Üç gizli rota","Kaybeden yürüyerek ulaşabileceğiniz üç ücretsiz yer seçer. Kazanan bir sayı söyleyerek rotayı belirler."],
+ ["✈️","Kâğıt uçak kupası","Kaybeden kullanılmış kâğıttan iki uçak yapar. İlk uçağı kazanan seçer ve en uzağa uçurmayı denersiniz."],
+ ["💃","Salonda dans","Kazanan bir şarkı seçer. Kaybeden salonu hazırlar ve ilk dansa davet eder."],
+ ["🦁","Aslanın basın toplantısı","Kaybeden spor muhabiri olur. Kazananla haftanın tahminleri üzerine üç soruluk eğlenceli bir röportaj yapar."],
+ ["🌿","Gölge molası","Kaybeden kampüste veya mahallede gölgeli bir yer bulur. Evden su ve örtü getirir. Kazanan dinlenirken ona eşlik eder."],
+ ["🖼️","Beş dakikalık portre","Kaybeden kazananın portresini kâğıda bakmadan çizer. Kazanan esere isim verir."],
+ ["🌊","Yaz dilekleri","Birlikte Kıbrıs’ta ücretsiz yapabileceğiniz üç şey yazın. Kazanan ilkini seçer, diğeri tarihi ayarlar."],
+ ["🧩","Ada bilgi yarışması","Kaybeden gezdiğiniz yerlerle ilgili beş soru hazırlar. Kazanan iki fotoğraflı ipucu kullanabilir."],
+ ["🎤","Karaoke gecesi","Kazanan bir şarkı seçer, kaybeden evde sahneye çıkar. İsterse kazanan da düete katılır."],
+ ["🧊","Serinlik servisi","Kaybeden evdeki malzemelerle soğuk bir içecek hazırlar. İçeceğin adını kazanan koyar."],
+ ["🏖️","Minik stadyum","Kaybeden sahilde kumdan veya evde kitaplardan bir stadyum kurar. Kazanan adını koyup ilk golü atar."],
+ ["🌙","İlk buluşmaya dönüş","Kazanan ilk buluşmanızdan bir an seçer. Diğeri o anda aklından geçenleri anlatır."],
+ ["🔎","Evde hazine avı","Kaybeden evde üç ipucu saklar. Son ipucu kazananı ona özel yazılmış bir mesaja götürür."],
+ ["🎬","Bir dakikada bizim Kıbrıs","Kaybeden adada çektiğiniz görüntülerden bir dakikalık anı videosu hazırlar. İlk gösterim kazanana özel."],
+ ["✨","Yıldızların altında","Kaybeden bir örtü hazırlar. Kazanan gökyüzünde seçtiğiniz yıldız grubuna bir isim verir."],
+ ["🏆","İkilik ödül töreni","Kaybeden evdeki eşyalarla bir kupa yapar ve kazanan için sezonun en unutulmaz tahminlerini anlatan bir sunum hazırlar."]
 ]
 const dayMs=86400000
 function weeklyPrize(start){
- const week=(start-Date.UTC(2026,11,28))/(7*dayMs)
- if(week<0)return prizes[Math.abs((start-Date.UTC(2026,11,14))/(7*dayMs))%prizes.length]
- return islandPrizes[week%islandPrizes.length]
+ const index=(start-Date.UTC(2026,6,6))/(7*dayMs)
+ return prizes[index]??['❤️','İkilik','Yeni sezonun ödülleri henüz belirlenmedi.']
 }
 function monday(time){
  const date=new Date(time).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})
